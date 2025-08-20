@@ -1,7 +1,6 @@
 # MacBoy - GameBoy Emulator
 
 [![CI](https://github.com/nathanbacon/macboy/actions/workflows/ci.yml/badge.svg)](https://github.com/nathanbacon/macboy/actions/workflows/ci.yml)
-[![Coverage](https://github.com/nathanbacon/macboy/actions/workflows/coverage.yml/badge.svg)](https://github.com/nathanbacon/macboy/actions/workflows/coverage.yml)
 
 A GameBoy emulator written in Rust.
 
