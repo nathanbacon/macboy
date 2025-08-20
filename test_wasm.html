@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameBoy Emulator WebAssembly Test</title>
+    <style>
+        body { 
+            font-family: monospace; 
+            margin: 20px; 
+            background: #1a1a1a; 
+            color: #00ff00; 
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { 
+            border: 1px solid #333; 
+            margin: 10px 0; 
+            padding: 15px; 
+            background: #222; 
+            border-radius: 5px;
+        }
+        button { 
+            background: #333; 
+            color: #00ff00; 
+            border: 1px solid #555; 
+            padding: 8px 16px; 
+            margin: 5px; 
+            cursor: pointer; 
+            border-radius: 3px;
+        }
+        button:hover { background: #444; }
+        .output { 
+            background: #111; 
+            padding: 10px; 
+            margin: 10px 0; 
+            border-radius: 3px; 
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .registers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .register { background: #333; padding: 5px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 GameBoy Emulator WebAssembly Debug Interface</h1>
+        
+        <div class="section">
+            <h2>🔧 Control Panel</h2>
+            <button onclick="initializeDebugger()">Initialize Debugger</button>
+            <button onclick="loadTestProgram()">Load Test Program</button>
+            <button onclick="stepInstruction()">Step Instruction</button>
+            <button onclick="resetCPU()">Reset CPU</button>
+            <button onclick="pauseExecution()">Pause</button>
+        </div>
+
+        <div class="section">
+            <h2>📊 CPU Registers</h2>
+            <div id="registers" class="registers">
+                <div class="register">A: <span id="reg-a">--</span></div>
+                <div class="register">B: <span id="reg-b">--</span></div>
+                <div class="register">C: <span id="reg-c">--</span></div>
+                <div class="register">D: <span id="reg-d">--</span></div>
+                <div class="register">E: <span id="reg-e">--</span></div>
+                <div class="register">H: <span id="reg-h">--</span></div>
+                <div class="register">L: <span id="reg-l">--</span></div>
+                <div class="register">F: <span id="reg-f">--</span></div>
+                <div class="register">PC: <span id="reg-pc">----</span></div>
+                <div class="register">SP: <span id="reg-sp">----</span></div>
+                <div class="register">BC: <span id="reg-bc">----</span></div>
+                <div class="register">DE: <span id="reg-de">----</span></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Current Instruction</h2>
+            <div id="current-instruction" class="output">No instruction loaded</div>
+        </div>
+
+        <div class="section">
+            <h2>💾 Memory Viewer</h2>
+            <div>
+                Address: <input type="text" id="memory-address" value="0x0100" style="background: #333; color: #00ff00; border: 1px solid #555; padding: 5px;">
+                <button onclick="viewMemory()">View Memory</button>
+            </div>
+            <div id="memory-output" class="output">Memory not loaded</div>
+        </div>
+
+        <div class="section">
+            <h2>🐛 Breakpoints</h2>
+            <div>
+                Address: <input type="text" id="breakpoint-address" value="0x0100" style="background: #333; color: #00ff00; border: 1px solid #555; padding: 5px;">
+                <button onclick="addBreakpoint()">Add Breakpoint</button>
+                <button onclick="clearBreakpoints()">Clear All</button>
+            </div>
+            <div id="breakpoints-output" class="output">No breakpoints set</div>
+        </div>
+
+        <div class="section">
+            <h2>📝 Console Output</h2>
+            <div id="console-output" class="output">Ready to initialize...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import init, { GameBoyDebugger } from './pkg/gb.js';
+        
+        let debugger = null;
+        
+        window.initializeDebugger = async function() {
+            try {
+                await init();
+                debugger = new GameBoyDebugger();
+                log("✅ GameBoy debugger initialized successfully!");
+                updateRegisters();
+                updateCurrentInstruction();
+            } catch (error) {
+                log("❌ Failed to initialize debugger: " + error);
+            }
+        };
+
+        window.loadTestProgram = function() {
+            if (!debugger) {
+                log("❌ Debugger not initialized");
+                return;
+            }
+            try {
+                debugger.load_test_program();
+                log("✅ Test program loaded");
+                updateRegisters();
+                updateCurrentInstruction();
+            } catch (error) {
+                log("❌ Failed to load test program: " + error);
+            }
+        };
+
+        window.stepInstruction = function() {
+            if (!debugger) {
+                log("❌ Debugger not initialized");
+                return;
+            }
+            try {
+                const result = debugger.step();
+                log("✅ Stepped instruction: " + JSON.stringify(result));
+                updateRegisters();
+                updateCurrentInstruction();
+            } catch (error) {
+                log("❌ Failed to step instruction: " + error);
+            }
+        };
+
+        window.resetCPU = function() {
+            if (!debugger) {
+                log("❌ Debugger not initialized");
+                return;
+            }
+            try {
+                debugger.reset();
+                log("✅ CPU reset");
+                updateRegisters();
+                updateCurrentInstruction();
+            } catch (error) {
+                log("❌ Failed to reset CPU: " + error);
+            }
+        };
+
+        window.pauseExecution = function() {
+            if (!debugger) {
+                log("❌ Debugger not initialized");
+                return;
+            }
+            try {
+                debugger.pause();
+                log("✅ Execution paused");
+            } catch (error) {
+                log("❌ Failed to pause execution: " + error);
+            }
+        };
+
+        window.viewMemory = function() {
+            if (!debugger) {
+                log("❌ Debugger not initialized");
+                return;
+            }
+            try {
+                const address = parseInt(document.getElementById('memory-address').value, 16);
+                const memory = debugger.get_memory(address, 16);
+                
+                let output = `Memory at 0x${address.toString(16).padStart(4, '0').toUpperCase()}:\n`;
+                for (let i = 0; i < memory.length; i++) {
+                    if (i % 8 === 0) output += '\n';
+                    output += `${memory[i].toString(16).padStart(2, '0').toUpperCase()} `;
+                }
+                
+                document.getElementById('memory-output').textContent = output;
+            } catch (error) {
+                log("❌ Failed to view memory: " + error);
+            }
+        };
+
+        window.addBreakpoint = function() {
+            if (!debugger) {
+                log("❌ Debugger not initialized");
+                return;
+            }
+            try {
+                const address = parseInt(document.getElementById('breakpoint-address').value, 16);
+                const success = debugger.add_breakpoint(address);
+                if (success) {
+                    log(`✅ Breakpoint added at 0x${address.toString(16).padStart(4, '0').toUpperCase()}`);
+                    updateBreakpoints();
+                } else {
+                    log("❌ Failed to add breakpoint");
+                }
+            } catch (error) {
+                log("❌ Failed to add breakpoint: " + error);
+            }
+        };
+
+        window.clearBreakpoints = function() {
+            if (!debugger) {
+                log("❌ Debugger not initialized");
+                return;
+            }
+            try {
+                debugger.clear_breakpoints();
+                log("✅ All breakpoints cleared");
+                updateBreakpoints();
+            } catch (error) {
+                log("❌ Failed to clear breakpoints: " + error);
+            }
+        };
+
+        function updateRegisters() {
+            if (!debugger) return;
+            try {
+                const registers = debugger.get_registers();
+                if (registers) {
+                    document.getElementById('reg-a').textContent = registers.a?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-b').textContent = registers.b?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-c').textContent = registers.c?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-d').textContent = registers.d?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-e').textContent = registers.e?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-h').textContent = registers.h?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-l').textContent = registers.l?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-f').textContent = registers.f?.toString(16).padStart(2, '0').toUpperCase() || '--';
+                    document.getElementById('reg-pc').textContent = registers.pc?.toString(16).padStart(4, '0').toUpperCase() || '----';
+                    document.getElementById('reg-sp').textContent = registers.sp?.toString(16).padStart(4, '0').toUpperCase() || '----';
+                    document.getElementById('reg-bc').textContent = registers.bc?.toString(16).padStart(4, '0').toUpperCase() || '----';
+                    document.getElementById('reg-de').textContent = registers.de?.toString(16).padStart(4, '0').toUpperCase() || '----';
+                }
+            } catch (error) {
+                log("❌ Failed to update registers: " + error);
+            }
+        }
+
+        function updateCurrentInstruction() {
+            if (!debugger) return;
+            try {
+                const instruction = debugger.get_current_instruction();
+                if (instruction) {
+                    document.getElementById('current-instruction').textContent = 
+                        `Opcode: ${instruction.opcode || 'Unknown'}\n` +
+                        `Address: 0x${(instruction.address || 0).toString(16).padStart(4, '0').toUpperCase()}\n` +
+                        `Description: ${instruction.description || 'No description'}`;
+                }
+            } catch (error) {
+                log("❌ Failed to update current instruction: " + error);
+            }
+        }
+
+        function updateBreakpoints() {
+            if (!debugger) return;
+            try {
+                const breakpoints = debugger.get_breakpoints();
+                if (breakpoints && breakpoints.length > 0) {
+                    const output = Array.from(breakpoints)
+                        .map(addr => `0x${addr.toString(16).padStart(4, '0').toUpperCase()}`)
+                        .join(', ');
+                    document.getElementById('breakpoints-output').textContent = `Active breakpoints: ${output}`;
+                } else {
+                    document.getElementById('breakpoints-output').textContent = 'No breakpoints set';
+                }
+            } catch (error) {
+                log("❌ Failed to update breakpoints: " + error);
+            }
+        }
+
+        function log(message) {
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // Initialize automatically when page loads
+        window.addEventListener('load', () => {
+            log("🎮 GameBoy WebAssembly Debug Interface Ready");
+            log("Click 'Initialize Debugger' to begin");
+        });
+    </script>
+</body>
+</html>

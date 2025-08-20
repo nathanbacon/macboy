@@ -10,6 +10,7 @@ use std::io::Read;
 mod cartridge;
 mod cpu;
 mod cpu_comprehensive_tests;
+mod debug_test;
 mod gameboy;
 mod gpu;
 mod mmu;
