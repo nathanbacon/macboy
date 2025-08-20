@@ -1,0 +1,12 @@
+[package]
+name = "macboy-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Command-line interface for MacBoy GameBoy emulator"
+
+[[bin]]
+name = "macboy"
+path = "src/main.rs"
+
+[dependencies]
+macboy-core = { path = "../macboy-core" }

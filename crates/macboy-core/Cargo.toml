@@ -1,0 +1,8 @@
+[package]
+name = "macboy-core"
+version = "0.1.0"
+edition = "2021"
+description = "Core GameBoy emulator logic"
+
+[dependencies]
+serde = { workspace = true }

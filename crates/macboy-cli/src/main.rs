@@ -1,30 +1,10 @@
-use crate::cartridge::MBC3;
-use crate::cpu::CPU;
-use crate::gpu::VRAM;
-use crate::mmu::MMU;
+use macboy_core::{cartridge::MBC3, cpu::CPU, gpu::VRAM, mmu::MMU};
+use macboy_core::utility::ui_state::UIState;
 
 use std::env;
 use std::fs::File;
 use std::io::Read;
-
-mod cartridge;
-mod cpu;
-mod cpu_comprehensive_tests;
-mod debug_test;
-mod gameboy;
-mod gpu;
-mod mmu;
-mod opcodes;
-mod registers;
-mod run_loop;
-mod sprite;
-mod utility {
-    pub(crate) mod convenience;
-    pub mod ui_state;
-}
-pub mod interrupts;
 use std::sync::mpsc;
-use utility::ui_state::UIState;
 
 fn main() {
     println!("Hello, world!");

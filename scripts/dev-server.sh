@@ -9,7 +9,7 @@ echo "📦 Building WebAssembly..."
 
 # Start a simple HTTP server for testing
 echo "🚀 Starting HTTP server on port 8000..."
-echo "🔗 Open http://localhost:8000/test_wasm.html to test the interface"
+echo "🔗 Open http://localhost:8000/web/playground/ to test the interface"
 echo "⏹️  Press Ctrl+C to stop the server"
 
 # Use Python's built-in server
