@@ -13,14 +13,11 @@ pub enum Interrupt {
     Joypad = 0x60isize,
 }
 
-pub struct CPU<'a, T>
-where
-    T: MBC,
-{
+pub struct CPU<'a> {
     pub registers: Registers,
-    pub mmu: &'a mut MMU<'a, T>,
-    table: Vec<fn(&mut CPU<T>)>,
-    extended_table: Vec<fn(&mut CPU<T>)>,
+    pub mmu: &'a mut MMU<'a>,
+    table: Vec<fn(&mut CPU)>,
+    extended_table: Vec<fn(&mut CPU)>,
     interrupt_enabled: bool,
     prefix_mode: bool,
     pub ticks: u64,
@@ -38,12 +35,12 @@ macro_rules! wide {
     };
 }
 
-impl<'a, T: MBC> CPU<'a, T> {
+impl<'a> CPU<'a> {
     pub fn toggle_interrupts(&mut self, enabled: bool) {
         self.interrupt_enabled = enabled;
     }
 
-    pub fn new(mmu: &'a mut MMU<'a, T>) -> CPU<'a, T> {
+    pub fn new(mmu: &'a mut MMU<'a>) -> CPU<'a> {
         CPU {
             registers: Registers::new(),
             mmu,
@@ -106,13 +103,10 @@ impl<'a, T: MBC> CPU<'a, T> {
         self.mmu.write(address, value);
     }
 
-    pub fn build_extended_table() -> Vec<fn(&mut CPU<T>)> {
+    pub fn build_extended_table() -> Vec<fn(&mut CPU)> {
         macro_rules! I {
             (RLC $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut dest = cpu.registers.$reg as u16;
                     dest <<= 1;
                     cpu.registers.zero(dest == 0);
@@ -127,10 +121,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RLC (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, h, l);
                     let mut dest = cpu.read_mem(dest_address) as u16;
                     dest <<= 1;
@@ -146,10 +137,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RRC $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut dest = cpu.registers.$reg as u16;
                     let mut carry_bit = dest & 0x01;
                     cpu.registers.carry(carry_bit == 0x01);
@@ -166,10 +154,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RRC (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, h, l);
                     let mut dest = cpu.read_mem(dest_address) as u16;
                     let mut carry_bit = dest & 0x01;
@@ -187,10 +172,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RL $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut dest = cpu.registers.$reg as u16;
                     dest <<= 1;
                     if cpu.registers.get_carry() {
@@ -207,10 +189,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RL (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, h, l);
                     let mut dest = cpu.read_mem(dest_address) as u16;
                     dest <<= 1;
@@ -230,10 +209,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RR $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut dest = cpu.registers.$reg;
                     let carry_bit = dest & 0x01;
                     dest >>= 1;
@@ -249,10 +225,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RR (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, h, l);
                     let mut dest = cpu.read_mem(dest_address);
                     let carry_bit = dest & 0x01;
@@ -269,10 +242,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SLA $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut dest = cpu.registers.$reg as u16;
                     dest <<= 1;
                     cpu.registers.zero(dest == 0);
@@ -286,10 +256,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SLA (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, h, l);
                     let mut dest = cpu.read_mem(dest_address) as u16;
                     dest <<= 1;
@@ -304,10 +271,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SRA $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest = cpu.registers.$reg;
                     let mut dest = dest as i8;
                     let carry = (0x01 & dest) == 0x01;
@@ -321,10 +285,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SRA (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, h, l);
                     let dest = cpu.read_mem(dest_address) as u16;
                     let mut dest = dest as i8;
@@ -340,10 +301,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SRL $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut dest = cpu.registers.$reg;
                     let carry = (0x01 & dest) == 0x01;
                     dest >>= 1;
@@ -356,10 +314,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SRL (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, h, l);
                     let mut dest = cpu.read_mem(dest_address);
                     let carry = (0x01 & dest) == 0x01;
@@ -374,10 +329,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SWAP $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let byte = cpu.registers.$reg;
                     let res = (byte >> 4) | (byte << 4);
                     cpu.registers.zero(res == 0);
@@ -389,10 +341,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SWAP (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let byte = cpu.read_mem(address);
                     let res = (byte >> 4) | (byte << 4);
@@ -405,10 +354,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (BIT $bit:expr, $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let byte = cpu.registers.$reg;
                     let bit_num = $bit as u8;
                     let test_bit = 0x01 << bit_num;
@@ -421,10 +367,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (BIT $bit:expr, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let byte = cpu.read_mem(address);
                     let bit_num = $bit as u8;
@@ -438,10 +381,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RES $bit:expr, $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut byte = cpu.registers.$reg;
                     let bit_num = $bit as u8;
                     let bit = 0x01 << bit_num;
@@ -452,10 +392,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RES $bit:expr, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let mut byte = cpu.read_mem(address);
                     let bit_num = $bit as u8;
@@ -467,10 +404,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SET $bit:expr, $reg:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut byte = cpu.registers.$reg;
                     let bit_num = $bit as u8;
                     let bit = 0x01 << bit_num;
@@ -480,10 +414,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SET $bit:expr, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let mut byte = cpu.read_mem(address);
                     let bit_num = $bit as u8;
@@ -769,7 +700,7 @@ impl<'a, T: MBC> CPU<'a, T> {
         ]
     }
 
-    pub fn build() -> Vec<fn(&mut CPU<T>)> {
+    pub fn build() -> Vec<fn(&mut CPU)> {
         fn sub_8_flags(dest: u8, src: u8) -> (u8, bool, bool) {
             let (res, carry) = dest.overflowing_sub(src);
             let (_, half_carry) = (0x0F & dest).overflowing_sub(0x0F & src);
@@ -830,19 +761,13 @@ impl<'a, T: MBC> CPU<'a, T> {
 
         macro_rules! I {
             (NOP) => {{
-                fn eval<T>(_cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(_cpu: &mut CPU) {
                     println!("NOP");
                 }
                 eval
             }};
             (INC [$dest_hi:ident $dest_lo:ident]) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let res = wide!(cpu.registers, $dest_hi, $dest_lo);
                     let (res, _) = res.overflowing_add(1);
                     wide!(cpu.registers, $dest_hi, $dest_lo, res, cpu);
@@ -850,10 +775,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (INC $dest:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let res = cpu.registers.$dest;
                     let (res, _, half_carry) = add_8_flags(res, 1);
                     cpu.registers.negative(false);
@@ -864,10 +786,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (INC (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let res = cpu.read_mem(address);
                     let (res, _, half_carry) = add_8_flags(res, 1);
@@ -879,10 +798,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (DEC $dest: ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let res: u8 = cpu.registers.$dest;
                     cpu.registers.half_carry(res & 0x0F == 0);
                     cpu.registers.negative(true);
@@ -893,10 +809,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (DEC (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let res = cpu.read_mem(address);
                     cpu.registers.half_carry(res & 0x0F == 0);
@@ -908,20 +821,14 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD SP, HL) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let hl = wide!(cpu.registers, h, l);
                     wide!(cpu.registers, s, p, hl, cpu);
                 }
                 eval
             }};
             (LD [$dest_hi:ident $dest_lo:ident], u16) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let v = cpu.read_mem_16(cpu.registers.pc);
                     cpu.registers.pc += 2;
                     wide!(cpu.registers, $dest_hi, $dest_lo, v, cpu);
@@ -930,10 +837,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD sp, u16) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let v = cpu.read_mem_16(cpu.registers.pc);
                     cpu.registers.pc += 2;
                     wide!(cpu.registers, s, p, v, cpu);
@@ -941,10 +845,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD $dest:ident, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let v = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     cpu.registers.$dest = v;
@@ -952,10 +853,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD $dest:ident, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let v = cpu.read_mem(address);
                     cpu.registers.pc += 1;
@@ -964,19 +862,13 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD $dest:ident, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     cpu.registers.$dest = cpu.registers.$src;
                 }
                 eval
             }};
             (LD (u16), SP) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = cpu.read_mem_16(cpu.registers.pc);
                     cpu.registers.pc += 2;
                     let sp = wide!(cpu.registers, s, p);
@@ -988,10 +880,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD A, (u16)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src_address = cpu.read_mem_16(cpu.registers.pc);
                     cpu.registers.pc += 2;
                     let src = cpu.read_mem(src_address);
@@ -1000,10 +889,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD (u16), A) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = cpu.read_mem_16(cpu.registers.pc);
                     cpu.registers.pc += 2;
                     let src = cpu.registers.a;
@@ -1012,10 +898,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD (HL), u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.pc;
                     let src = cpu.read_mem(src);
                     cpu.registers.pc += 1;
@@ -1025,10 +908,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD (FF00+u8), A) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.a;
                     let immed = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
@@ -1039,10 +919,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD A, (FF00+u8)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let immed = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let src = immed as u16;
@@ -1054,10 +931,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD (FF00+C), A) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.a;
                     let dest_address = 0xFF00 | (cpu.registers.c as u16);
                     cpu.write_mem(dest_address, src);
@@ -1065,10 +939,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD A, (FF00+C)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = 0xFF00 | (cpu.registers.c as u16);
                     let src = cpu.read_mem(src);
 
@@ -1077,10 +948,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD ([$dest_hi:ident $dest_lo:ident]), $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let dest_address = wide!(cpu.registers, $dest_hi, $dest_lo);
                     let src = cpu.registers.$src;
                     cpu.write_mem(dest_address, src);
@@ -1088,10 +956,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RLCA) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut a = cpu.registers.a as u16;
                     a <<= 1;
                     cpu.registers.negative(false);
@@ -1105,10 +970,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RLA) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut a = cpu.registers.a;
                     let carry_bit = 0x80 & a;
                     a <<= 1;
@@ -1124,10 +986,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RRA) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut a = cpu.registers.a;
                     let carry_bit = a & 0x01;
                     a >>= 1;
@@ -1143,10 +1002,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RRCA) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut a = cpu.registers.a;
                     let carry_bit = a & 0x01;
                     cpu.registers.carry(carry_bit == 0x01);
@@ -1160,10 +1016,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADD [$hi_d:ident $lo_d:ident], [$hi_s:ident $lo_s:ident]) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, $hi_s, $lo_s) as u16;
                     let dest = wide!(cpu.registers, $hi_d, $lo_d) as u16;
                     let (res, carry) = src.overflowing_add(dest);
@@ -1178,10 +1031,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADD SP, i8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.read_mem(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let src = src as i8;
@@ -1203,10 +1053,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD HL, SP+i8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.read_mem(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let src = src as i8;
@@ -1227,10 +1074,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADD $dest:ident, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let dest = cpu.registers.$dest as u8;
@@ -1245,10 +1089,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADD $dest:ident, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src as u8;
                     let dest = cpu.registers.$dest as u8;
                     let (res, carry, half_carry) = add_8_flags(dest, src);
@@ -1262,10 +1103,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SUB A, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.read_mem(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let dest = cpu.registers.a;
@@ -1280,10 +1118,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SUB A, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src as u8;
                     let dest = cpu.registers.a;
                     let (res, carry, half_carry) = sub_8_flags(dest, src);
@@ -1297,10 +1132,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SUB A, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let dest = cpu.registers.a;
@@ -1314,10 +1146,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SBC A, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.read_mem(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let dest = cpu.registers.a;
@@ -1327,10 +1156,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SBC A, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src;
                     let dest = cpu.registers.a;
                     let res = sbc_8(&mut cpu.registers, dest, src);
@@ -1339,10 +1165,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SBC A, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let dest = cpu.registers.a;
@@ -1352,10 +1175,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADC A, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.read_mem(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let dest = cpu.registers.a;
@@ -1365,10 +1185,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADC A, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src;
                     let dest = cpu.registers.a;
                     let res = adc_8(&mut cpu.registers, dest, src);
@@ -1377,10 +1194,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADD $dest:ident, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let dest = cpu.registers.$dest;
@@ -1393,10 +1207,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (ADC A, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let dest = cpu.registers.a;
@@ -1406,10 +1217,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (AND A, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let mut a = cpu.registers.a;
@@ -1424,10 +1232,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (AND A, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src as u8;
                     let mut a = cpu.registers.a;
                     a &= src;
@@ -1441,10 +1246,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (AND A, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let mut a = cpu.registers.a;
@@ -1459,10 +1261,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (XOR A, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let mut a = cpu.registers.a;
@@ -1477,10 +1276,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (XOR A, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src as u8;
                     let mut a = cpu.registers.a;
                     a ^= src;
@@ -1494,10 +1290,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (XOR A, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let mut a = cpu.registers.a;
@@ -1512,10 +1305,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (OR A, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
 
@@ -1527,10 +1317,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (OR A, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src as u8;
                     let dest = cpu.registers.a;
                     let res = or_8(&mut cpu.registers, dest, src);
@@ -1540,10 +1327,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (OR A, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let dest = cpu.registers.a;
@@ -1553,10 +1337,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (CP A, u8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.mmu.read(cpu.registers.pc);
                     cpu.registers.pc += 1;
                     let dest = cpu.registers.a;
@@ -1571,10 +1352,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (CP A, $src:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = cpu.registers.$src;
                     let dest = cpu.registers.a;
                     let (res, carry) = dest.overflowing_sub(src);
@@ -1589,10 +1367,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (CP A, (HL)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src = wide!(cpu.registers, h, l);
                     let src = cpu.read_mem(src);
                     let dest = cpu.registers.a;
@@ -1607,10 +1382,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD $dest:ident, ([$src_hi:ident $src_lo:ident])) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let src_addr = wide!(cpu.registers, $src_hi, $src_lo);
                     let src = cpu.read_mem(src_addr);
                     cpu.registers.$dest = src;
@@ -1618,10 +1390,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (DEC [$src_hi:ident $src_lo:ident]) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let res = wide!(cpu.registers, b, c);
                     let (res, _) = res.overflowing_sub(1);
                     wide!(cpu.registers, b, c, res, cpu);
@@ -1629,19 +1398,13 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (STOP) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     println!("STOP");
                 }
                 eval
             }};
             (JR i8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let immed = cpu.read_mem(cpu.registers.pc) as i8;
                     cpu.registers.pc += 1;
                     let immed = i16::from(immed);
@@ -1653,10 +1416,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (JR NZ, i8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let immed = cpu.read_mem(cpu.registers.pc) as i8;
                     cpu.registers.pc += 1;
                     if cpu.registers.get_zero() {
@@ -1672,10 +1432,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (JR NC, i8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let immed = cpu.read_mem(cpu.registers.pc) as i8;
                     cpu.registers.pc += 1;
                     if cpu.registers.get_carry() {
@@ -1691,10 +1448,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (JR Z, i8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let immed = cpu.read_mem(cpu.registers.pc) as i8;
                     cpu.registers.pc += 1;
                     let zero = cpu.registers.get_zero();
@@ -1711,10 +1465,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (JR C, i8) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let immed = cpu.mmu.read(cpu.registers.pc) as i8;
                     cpu.registers.pc += 1;
                     let carry = cpu.registers.get_carry();
@@ -1731,10 +1482,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD (HL+), a) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let hl = wide!(cpu.registers, h, l);
                     let a = cpu.registers.a;
                     cpu.write_mem(hl, a);
@@ -1743,10 +1491,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD (HL-), a) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let hl = wide!(cpu.registers, h, l);
                     let a = cpu.registers.a;
                     cpu.write_mem(hl, a);
@@ -1755,10 +1500,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD a, (HL+)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let hl = wide!(cpu.registers, h, l);
                     let v = cpu.read_mem(hl);
                     cpu.registers.a = v;
@@ -1767,10 +1509,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (LD a, (HL-)) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let hl = wide!(cpu.registers, h, l);
                     let v = cpu.read_mem(hl);
                     cpu.registers.a = v;
@@ -1779,10 +1518,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (DAA) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut a = u16::from(cpu.registers.a);
                     let mut should_carry = false;
                     if !cpu.registers.get_negative() {
@@ -1815,18 +1551,11 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (HALT) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
-                }
+                fn eval(cpu: &mut CPU) {}
                 eval
             }};
             (CPL) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     cpu.registers.a = !cpu.registers.a;
                     cpu.registers.negative(true);
                     cpu.registers.half_carry(true);
@@ -1834,10 +1563,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (SCF) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     cpu.registers.negative(false);
                     cpu.registers.half_carry(false);
                     cpu.registers.carry(true);
@@ -1845,10 +1571,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (CCF) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     cpu.registers.negative(false);
                     cpu.registers.half_carry(false);
                     let carry = cpu.registers.get_carry();
@@ -1857,10 +1580,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (POP [$src_hi:ident $src_lo:ident]) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut sp = wide!(cpu.registers, s, p);
                     let lo = cpu.read_mem(sp);
                     sp += 1;
@@ -1874,10 +1594,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (PUSH [$src_hi:ident $src_lo:ident]) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut sp = wide!(cpu.registers, s, p);
                     let hi = cpu.registers.$src_hi;
                     let lo = cpu.registers.$src_lo;
@@ -1890,10 +1607,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RET) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut sp = wide!(cpu.registers, s, p);
                     let lo = cpu.read_mem(sp) as u16;
                     sp += 1;
@@ -1909,10 +1623,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (RETI) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut sp = wide!(cpu.registers, s, p);
                     let lo = cpu.read_mem(sp) as u16;
                     sp += 1;
@@ -1930,28 +1641,19 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (EI) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     cpu.toggle_interrupts(true);
                 }
                 eval
             }};
             (DI) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     cpu.toggle_interrupts(false);
                 }
                 eval
             }};
             (RET $condition:ident) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     if (!cpu.registers.$condition()) {
                         cpu.ticks += 4;
                         return;
@@ -1972,10 +1674,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (JP $condition:ident, u16) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     if (!cpu.registers.$condition()) {
                         // skip past the immediate
                         cpu.registers.pc += 2;
@@ -1996,10 +1695,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (CALL u16) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     // read immediate into call_address
                     let mut pc = cpu.registers.pc;
                     let lo = cpu.read_mem(pc) as u16;
@@ -2024,10 +1720,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (CALL $condition:ident, u16) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     if (!cpu.registers.$condition()) {
                         // skip past the immediate
                         cpu.registers.pc += 2;
@@ -2057,10 +1750,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (JP u16) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let mut pc = cpu.registers.pc;
                     let lo = cpu.read_mem(pc) as u16;
                     pc += 1;
@@ -2074,20 +1764,14 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (JP HL) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let hl = wide!(cpu.registers, h, l);
                     cpu.registers.pc = hl;
                 }
                 eval
             }};
             (RST $nn:expr) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     let pc = cpu.registers.pc;
                     let mut sp = wide!(cpu.registers, s, p);
                     sp -= 1;
@@ -2106,10 +1790,7 @@ impl<'a, T: MBC> CPU<'a, T> {
                 eval
             }};
             (PREFIX CB) => {{
-                fn eval<T>(cpu: &mut CPU<T>)
-                where
-                    T: MBC,
-                {
+                fn eval(cpu: &mut CPU) {
                     cpu.prefix_mode = true;
                 }
                 eval
@@ -2445,7 +2126,7 @@ mod tests {
     #[test]
     fn test_ld_bc_word() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
 
@@ -2454,7 +2135,7 @@ mod tests {
                 pc: 0xA000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x01);
@@ -2466,7 +2147,7 @@ mod tests {
     #[test]
     fn test_ld_b_u8() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0x69);
 
         let mut cpu = CPU {
@@ -2474,7 +2155,7 @@ mod tests {
                 pc: 0xA000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x06);
@@ -2486,14 +2167,14 @@ mod tests {
     #[test]
     fn test_daa() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x11,
                 b: 0x19,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x80);
@@ -2508,14 +2189,14 @@ mod tests {
     #[test]
     fn test_daa_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x01,
                 b: 0x99,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x80);
@@ -2531,14 +2212,14 @@ mod tests {
     #[test]
     fn test_ld_b_c() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0x42,
                 c: 0x69,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x41);
@@ -2550,7 +2231,7 @@ mod tests {
     #[test]
     fn test_ld_mem_bc_a() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0x0000, 0x34);
         mmu.write(0x0001, 0xA2);
 
@@ -2562,7 +2243,7 @@ mod tests {
                 c: 0x34,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x02);
@@ -2574,7 +2255,7 @@ mod tests {
     #[test]
     fn test_word_reg_inc() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
@@ -2582,7 +2263,7 @@ mod tests {
                 c: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x03);
@@ -2594,14 +2275,14 @@ mod tests {
     #[test]
     fn test_inc_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0x68,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x04);
@@ -2615,14 +2296,14 @@ mod tests {
     #[test]
     fn test_inc_b_overflowing() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x04);
@@ -2636,14 +2317,14 @@ mod tests {
     #[test]
     fn test_inc_b_half_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0x0F,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x04);
@@ -2658,7 +2339,7 @@ mod tests {
     #[test]
     fn test_inc_mem_hl() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA234, 0x69 - 1);
         let mut cpu = CPU {
             registers: Registers {
@@ -2667,7 +2348,7 @@ mod tests {
                 f: 0xF0,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x34);
@@ -2682,14 +2363,14 @@ mod tests {
     #[test]
     fn test_dec_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0x6A,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x05);
@@ -2701,13 +2382,13 @@ mod tests {
     #[test]
     fn test_rlca() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b11000000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x07);
@@ -2723,14 +2404,14 @@ mod tests {
     #[test]
     fn test_rla() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b11000000,
                 f: 0,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x17);
@@ -2747,7 +2428,7 @@ mod tests {
     #[test]
     fn test_rla_with_incoming_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             a: 0b11000000,
             ..Registers::new()
@@ -2757,7 +2438,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x17);
@@ -2774,7 +2455,7 @@ mod tests {
     #[test]
     fn test_rla_without_outgoing_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             a: 0b01000000,
             ..Registers::new()
@@ -2784,7 +2465,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x17);
@@ -2801,13 +2482,13 @@ mod tests {
     #[test]
     fn test_rra() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10000001,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x1F);
@@ -2824,7 +2505,7 @@ mod tests {
     #[test]
     fn test_rrca() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             a: 0b00010001,
             ..Registers::new()
@@ -2832,7 +2513,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x0F);
@@ -2849,7 +2530,7 @@ mod tests {
     #[test]
     fn test_ld_u16_sp() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0x69);
         mmu.write(0xA001, 0xA0);
         let mut cpu = CPU {
@@ -2859,7 +2540,7 @@ mod tests {
                 p: 0xEF,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x08);
@@ -2872,7 +2553,7 @@ mod tests {
     #[test]
     fn test_add_hl_bc() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x00,
@@ -2882,7 +2563,7 @@ mod tests {
                 c: 0xEF,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x09);
@@ -2899,7 +2580,7 @@ mod tests {
     #[test]
     fn test_ld_a_bc_() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA234, 0x69);
 
         let mut cpu = CPU {
@@ -2910,7 +2591,7 @@ mod tests {
                 c: 0x34,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x0A);
@@ -2926,7 +2607,7 @@ mod tests {
     #[test]
     fn test_dec_bc() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x00,
@@ -2935,7 +2616,7 @@ mod tests {
                 c: 0x00,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x0B);
@@ -2956,14 +2637,14 @@ mod tests {
     #[test]
     fn test_jr_i8() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA010, 0x05);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0xA010,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x18);
@@ -2979,14 +2660,14 @@ mod tests {
     #[test]
     fn test_jr_i8_negative() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA010, i8::from(-5) as u8);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0xA010,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x18);
@@ -3003,7 +2684,7 @@ mod tests {
     #[test]
     fn test_jr_nz_i8_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA010, 0x05);
         let mut registers = Registers {
             pc: 0xA010,
@@ -3013,7 +2694,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x20);
@@ -3029,7 +2710,7 @@ mod tests {
     #[test]
     fn test_jr_nz_i8_not_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA010, 0x05);
         let mut registers = Registers {
             pc: 0xA010,
@@ -3039,7 +2720,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x20);
@@ -3055,7 +2736,7 @@ mod tests {
     #[test]
     fn test_jr_nz_i8_not_zero_subtraction() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA010, -5i8 as u8);
         let mut registers = Registers {
             pc: 0xA010,
@@ -3065,7 +2746,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x20);
@@ -3083,7 +2764,7 @@ mod tests {
     #[test]
     fn test_jr_z_i8_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA010, 0x05);
         let mut registers = Registers {
             pc: 0xA010,
@@ -3093,7 +2774,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x28);
@@ -3109,7 +2790,7 @@ mod tests {
     #[test]
     fn test_jr_z_i8_zero_subtraction() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA010, -5i8 as u8);
         let mut registers = Registers {
             pc: 0xA010,
@@ -3119,7 +2800,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x28);
@@ -3137,7 +2818,7 @@ mod tests {
     #[test]
     fn test_jr_z_i8_not_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0x0010, 0x05);
         let mut registers = Registers {
             pc: 0x0010,
@@ -3147,7 +2828,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x28);
@@ -3163,13 +2844,13 @@ mod tests {
     #[test]
     fn test_cpl() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x2F);
@@ -3183,14 +2864,14 @@ mod tests {
     #[test]
     fn test_ccf() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers::new();
         registers.carry(true);
         registers.half_carry(true);
         registers.negative(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x3F);
@@ -3204,14 +2885,14 @@ mod tests {
     #[test]
     fn test_scf() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers::new();
         registers.carry(false);
         registers.half_carry(true);
         registers.negative(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x37);
@@ -3225,14 +2906,14 @@ mod tests {
     #[test]
     fn test_add_a_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x13,
                 b: 0x56,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x80);
@@ -3245,14 +2926,14 @@ mod tests {
     #[test]
     fn test_add_a_b_half_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x08,
                 b: 0x08,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x80);
@@ -3267,14 +2948,14 @@ mod tests {
     #[test]
     fn test_add_a_b_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x80,
                 b: 0x80,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x80);
@@ -3289,7 +2970,7 @@ mod tests {
     #[test]
     fn test_add_a_hl() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA234, 0x13);
 
         let mut cpu = CPU {
@@ -3299,7 +2980,7 @@ mod tests {
                 l: 0x34,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x86);
@@ -3311,14 +2992,14 @@ mod tests {
     #[test]
     fn test_add_a_l_flags() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10001001,
                 l: 0b10001001,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x85);
@@ -3332,14 +3013,14 @@ mod tests {
     #[test]
     fn test_add_a_l_flags_off() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000001,
                 l: 0b00000001,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x85);
@@ -3353,7 +3034,7 @@ mod tests {
     #[test]
     fn test_adc_a_b_with_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             a: 0b00001001,
             b: 0b10001001,
@@ -3364,7 +3045,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x88);
@@ -3382,14 +3063,14 @@ mod tests {
     #[test]
     fn test_sub_a_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x69,
                 b: 0x33,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x90);
@@ -3401,14 +3082,14 @@ mod tests {
     #[test]
     fn test_cp_a_b_half_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00010000,
                 b: 1,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xB8);
@@ -3421,14 +3102,14 @@ mod tests {
     #[test]
     fn test_sub_a_b_half_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00010000,
                 b: 1,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x90);
@@ -3442,14 +3123,14 @@ mod tests {
     #[test]
     fn test_sub_a_b_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000000,
                 b: 0b00010000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x90);
@@ -3462,14 +3143,14 @@ mod tests {
     #[test]
     fn test_sub_a_b_both_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000000,
                 b: 0b00001000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x90);
@@ -3482,14 +3163,14 @@ mod tests {
     #[test]
     fn test_cp_a_b_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000000,
                 b: 0b00010000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xB8);
@@ -3502,7 +3183,7 @@ mod tests {
     #[test]
     fn test_sbc_a_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             a: 0x69,
             b: 0x33,
@@ -3513,7 +3194,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x98);
@@ -3525,7 +3206,7 @@ mod tests {
     #[test]
     fn test_sbc_a_b_no_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             a: 0x69,
             b: 0x33,
@@ -3536,7 +3217,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0x98);
@@ -3548,14 +3229,14 @@ mod tests {
     #[test]
     fn test_and_a_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 b: 0b00001111,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xA0);
@@ -3569,14 +3250,14 @@ mod tests {
     #[test]
     fn test_or_a_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 b: 0b00001111,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xB0);
@@ -3590,14 +3271,14 @@ mod tests {
     #[test]
     fn test_xor_a_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 b: 0b01011111,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xA8);
@@ -3612,13 +3293,13 @@ mod tests {
     #[test]
     fn test_xor_a_a() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xAF);
@@ -3633,7 +3314,7 @@ mod tests {
     #[test]
     fn test_ret() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3644,7 +3325,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC9);
@@ -3658,7 +3339,7 @@ mod tests {
     #[test]
     fn test_ret_nz() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3671,7 +3352,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC0);
@@ -3685,7 +3366,7 @@ mod tests {
     #[test]
     fn test_ret_nz_while_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3699,7 +3380,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC0);
@@ -3713,7 +3394,7 @@ mod tests {
     #[test]
     fn test_pop_bc() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3724,7 +3405,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC1);
@@ -3739,7 +3420,7 @@ mod tests {
     #[test]
     fn test_push_bc() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let registers = Registers {
             s: 0xA0,
             p: 0x02,
@@ -3750,7 +3431,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC5);
@@ -3767,7 +3448,7 @@ mod tests {
     #[test]
     fn test_jp_u16() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3777,7 +3458,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC3);
@@ -3790,7 +3471,7 @@ mod tests {
     #[test]
     fn test_jp_nz_u16() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3803,7 +3484,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC2);
@@ -3816,7 +3497,7 @@ mod tests {
     #[test]
     fn test_jp_nz_u16_while_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3829,7 +3510,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xC2);
@@ -3842,7 +3523,7 @@ mod tests {
     #[test]
     fn test_rst_18h() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let registers = Registers {
             pc: 0xBEEF,
             s: 0xA0,
@@ -3852,7 +3533,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xDF);
@@ -3872,7 +3553,7 @@ mod tests {
     #[test]
     fn test_call() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3884,7 +3565,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCD);
@@ -3904,7 +3585,7 @@ mod tests {
     #[test]
     fn test_add_sp_i8() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0x11);
 
         let registers = Registers {
@@ -3916,7 +3597,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xE8);
@@ -3929,7 +3610,7 @@ mod tests {
     #[test]
     fn test_add_sp_i8_sub() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, (-0x11 as i8) as u8);
 
         let registers = Registers {
@@ -3941,7 +3622,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xE8);
@@ -3955,7 +3636,7 @@ mod tests {
     #[test]
     fn test_ld_hl_sp_i8() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0x11);
 
         let registers = Registers {
@@ -3967,7 +3648,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xF8);
@@ -3985,7 +3666,7 @@ mod tests {
     #[test]
     fn test_ld_a_mem_u16() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0x22);
         mmu.write(0xA001, 0xA1);
         mmu.write(0xA122, 0x69);
@@ -3997,7 +3678,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xFA);
@@ -4015,7 +3696,7 @@ mod tests {
     #[test]
     fn test_ld_mem_u16_a() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA000, 0x22);
         mmu.write(0xA001, 0xA1);
         mmu.write(0xA122, 0x33);
@@ -4028,7 +3709,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xEA);
@@ -4046,13 +3727,13 @@ mod tests {
     #[test]
     fn test_rlc_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b11000000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4072,13 +3753,13 @@ mod tests {
     #[test]
     fn test_rlc_b_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b00000000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4099,13 +3780,13 @@ mod tests {
     #[test]
     fn test_rlc_b_no_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b00000100,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4126,13 +3807,13 @@ mod tests {
     #[test]
     fn test_rrc_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b10000001,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4152,7 +3833,7 @@ mod tests {
     #[test]
     fn test_rl_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b10000010,
             ..Registers::new()
@@ -4162,7 +3843,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4182,7 +3863,7 @@ mod tests {
     #[test]
     fn test_rl_b_no_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b10000010,
             ..Registers::new()
@@ -4192,7 +3873,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4212,7 +3893,7 @@ mod tests {
     #[test]
     fn test_rr_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b10000011,
             ..Registers::new()
@@ -4222,7 +3903,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4242,7 +3923,7 @@ mod tests {
     #[test]
     fn test_rr_b_no_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
 
         let mut registers = Registers {
             b: 0b10000010,
@@ -4253,7 +3934,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4273,7 +3954,7 @@ mod tests {
     #[test]
     fn test_sla_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b11000001,
             ..Registers::new()
@@ -4282,7 +3963,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4300,7 +3981,7 @@ mod tests {
     #[test]
     fn test_sla_b_no_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b01000001,
             ..Registers::new()
@@ -4309,7 +3990,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4327,7 +4008,7 @@ mod tests {
     #[test]
     fn test_sra_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b11000011,
             ..Registers::new()
@@ -4336,7 +4017,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4354,7 +4035,7 @@ mod tests {
     #[test]
     fn test_srl_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b11000011,
             ..Registers::new()
@@ -4363,7 +4044,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4383,7 +4064,7 @@ mod tests {
     #[test]
     fn test_srl_b_no_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b11000010,
             ..Registers::new()
@@ -4392,7 +4073,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4412,7 +4093,7 @@ mod tests {
     #[test]
     fn test_srl_b_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b00000001,
             ..Registers::new()
@@ -4421,7 +4102,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4441,7 +4122,7 @@ mod tests {
     #[test]
     fn test_sra_b_no_carry() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut registers = Registers {
             b: 0b01000010,
             ..Registers::new()
@@ -4450,7 +4131,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4468,13 +4149,13 @@ mod tests {
     #[test]
     fn test_swap_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b11101000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4491,13 +4172,13 @@ mod tests {
     #[test]
     fn test_swap_b_zero() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4514,13 +4195,13 @@ mod tests {
     #[test]
     fn test_bit_0_b_hi() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b10000001,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4535,13 +4216,13 @@ mod tests {
     #[test]
     fn test_bit_0_b_lo() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b10000000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4556,13 +4237,13 @@ mod tests {
     #[test]
     fn test_bit_4_b_hi() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b00010000,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4577,13 +4258,13 @@ mod tests {
     #[test]
     fn test_bit_4_b_lo() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b11101111,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4598,13 +4279,13 @@ mod tests {
     #[test]
     fn test_res_0_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4617,13 +4298,13 @@ mod tests {
     #[test]
     fn test_res_4_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4636,7 +4317,7 @@ mod tests {
     #[test]
     fn test_res_4_hl() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         mmu.write(0xA234, 0xFF);
         let mut cpu = CPU {
             registers: Registers {
@@ -4644,7 +4325,7 @@ mod tests {
                 l: 0x34,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4658,13 +4339,13 @@ mod tests {
     #[test]
     fn test_set_0_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0x00,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4677,13 +4358,13 @@ mod tests {
     #[test]
     fn test_set_4_b() {
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::<MBC3>::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3(&mut gpu);
         let mut cpu = CPU {
             registers: Registers {
                 b: 0x00,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);
@@ -4699,7 +4380,7 @@ mod tests {
         let rom_banks = Box::new([(); 0x80].map(|_| Box::new([0u8; 0x4000])));
         let mbc3 = MBC3::new(rom_banks);
         let mut gpu = VRAM::new();
-        let mut mmu = MMU::new(&mut gpu, mbc3);
+        let mut mmu = MMU::new(&mut gpu, Box::new(mbc3));
         mmu.write(0xA234, 0x00);
         let mut cpu = CPU {
             registers: Registers {
@@ -4707,7 +4388,7 @@ mod tests {
                 l: 0x34,
                 ..Registers::new()
             },
-            ..CPU::<MBC3>::new(&mut mmu)
+            ..CPU::new(&mut mmu)
         };
 
         cpu.call(0xCB);

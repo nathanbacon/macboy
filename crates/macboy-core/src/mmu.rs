@@ -3,20 +3,17 @@ use crate::gpu::VRAM;
 use crate::interrupts::Interrupts;
 use crate::sprite::Sprite;
 
-pub struct MMU<'a, T>
-where
-    T: MBC,
-{
+pub struct MMU<'a> {
     vram: &'a mut VRAM,
-    mbc: T,
+    mbc: Box<dyn MBC>,
     working_memory: Box<[u8; 0x2000]>,
     oam: Box<[Sprite; 40]>,
     interrupts: Interrupts,
 }
 
-impl<'a, T: MBC> MMU<'a, T> {
-    pub fn new(vram: &'a mut VRAM, mbc: T) -> MMU<T> {
-        let mut sprites: Box<[Sprite; 40]> = Box::new([(); 40].map(|_| Sprite::new()));
+impl<'a> MMU<'a> {
+    pub fn new(vram: &'a mut VRAM, mbc: Box<dyn MBC>) -> MMU<'a> {
+        let sprites: Box<[Sprite; 40]> = Box::new([(); 40].map(|_| Sprite::new()));
 
         MMU {
             vram,
@@ -27,11 +24,11 @@ impl<'a, T: MBC> MMU<'a, T> {
         }
     }
 
-    pub fn new_with_mbc3(vram: &'a mut VRAM) -> MMU<MBC3> {
+    pub fn new_with_mbc3(vram: &'a mut VRAM) -> MMU<'a> {
         let rom_banks = Box::new([(); 0x80].map(|_| Box::new([0u8; 0x4000])));
         let mbc3 = MBC3::new(rom_banks);
 
-        MMU::new(vram, mbc3)
+        MMU::new(vram, Box::new(mbc3))
     }
 
     pub fn read(&self, address: u16) -> u8 {

@@ -69,7 +69,7 @@ pub struct ExecutionResult {
 /// Main GameBoy debugger interface exposed to WebAssembly
 #[wasm_bindgen]
 pub struct GameBoyDebugger {
-    cpu: CPU<'static, MBC3>,
+    cpu: CPU<'static>,
     breakpoints: std::collections::HashSet<u16>,
     is_running: bool,
 }
@@ -85,7 +85,7 @@ impl GameBoyDebugger {
         let vram = Box::leak(Box::new(VRAM::new()));
         let rom_banks = Box::new([(); 0x80].map(|_| Box::new([0u8; 0x4000])));
         let mbc3 = MBC3::new(rom_banks);
-        let mmu = MMU::new(vram, mbc3);
+        let mmu = MMU::new(vram, Box::new(mbc3));
         let cpu = CPU::new(Box::leak(Box::new(mmu)));
 
         console_log!("GameBoy debugger instance created successfully!");

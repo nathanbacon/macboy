@@ -5,17 +5,14 @@ use crate::{
     utility::ui_state::UIState,
 };
 
-pub struct Gameboy<'a, T>
-where
-    T: MBC,
-{
-    cpu: CPU<'a, T>,
+pub struct Gameboy<'a> {
+    cpu: CPU<'a>,
     gpu: VRAM,
     ui_state: UIState,
     ui_changed: bool,
 }
 
-impl<'a, T: MBC> Gameboy<'a, T> {
+impl<'a> Gameboy<'a> {
     pub fn go(&mut self, ui_state: Option<UIState>) -> u64 {
         let ticks = self.cpu.exec_next_instruction();
         let gpu_event = self.gpu.go(ticks);

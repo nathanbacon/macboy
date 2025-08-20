@@ -28,7 +28,7 @@ pub mod debug_api;
 pub fn main() {
     // Set panic hook for better error messages
     console_error_panic_hook::set_once();
-    
+
     console_log!("MacBoy WebAssembly module initialized!");
 }
 

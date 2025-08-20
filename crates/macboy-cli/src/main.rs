@@ -1,5 +1,5 @@
-use macboy_core::{cartridge::MBC3, cpu::CPU, gpu::VRAM, mmu::MMU};
 use macboy_core::utility::ui_state::UIState;
+use macboy_core::{cartridge::MBC3, cpu::CPU, gpu::VRAM, mmu::MMU};
 
 use std::env;
 use std::fs::File;
@@ -45,7 +45,7 @@ fn main() {
 
     let mbc3 = MBC3::new(rom_banks);
     let mut gpu = VRAM::new();
-    let mut mmu = MMU::new(&mut gpu, mbc3);
+    let mut mmu = MMU::new(&mut gpu, Box::new(mbc3));
     let cpu = CPU::new(&mut mmu);
 
     let (tx, rx) = mpsc::channel::<UIState>();
