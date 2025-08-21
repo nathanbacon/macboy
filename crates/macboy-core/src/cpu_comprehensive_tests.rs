@@ -1,5 +1,4 @@
 use crate::{
-    cartridge::MBC3,
     cpu::CPU,
     gpu::VRAM,
     mmu::MMU,
@@ -11,9 +10,9 @@ use crate::{
 /// edge cases, and instruction interactions.
 
 /// Helper function to create a basic CPU setup for testing
-pub fn setup_cpu() -> CPU<'static, MBC3> {
+pub fn setup_cpu() -> CPU<'static> {
     let gpu = Box::leak(Box::new(VRAM::new()));
-    let mmu = Box::leak(Box::new(MMU::<MBC3>::new_with_mbc3(gpu)));
+    let mmu = Box::leak(Box::new(MMU::new_with_mbc3(gpu)));
     CPU::new(mmu)
 }
 
@@ -3133,5 +3132,276 @@ fn test_cp_register_variants() {
     assert!(cpu.registers.get_zero());
     assert!(cpu.registers.get_negative());
     assert!(!cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+}
+
+// ========== Missing Opcode Tests ==========
+
+#[test]
+fn test_stop_instruction() {
+    let mut cpu = setup_cpu();
+    let initial_pc = cpu.registers.pc;
+
+    cpu.call(Opcode::Stop as u8);
+
+    // STOP should halt the CPU and advance PC by 1
+    assert_eq!(cpu.registers.pc, initial_pc + 1);
+    assert_eq!(cpu.ticks, 4);
+
+    // Test with following byte (STOP is a 2-byte instruction in some contexts)
+    let mut cpu = setup_cpu();
+    cpu.mmu.write(cpu.registers.pc, 0x00); // Following byte
+    let initial_pc = cpu.registers.pc;
+
+    cpu.call(Opcode::Stop as u8);
+
+    assert_eq!(cpu.registers.pc, initial_pc + 1);
+    assert_eq!(cpu.ticks, 4);
+}
+
+#[test]
+fn test_adc_a_hl_ptr() {
+    // Test ADC A,(HL) - Add with carry using memory
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x0F;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(false);
+
+    cpu.call(Opcode::AdcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x10);
+    assert!(!cpu.registers.get_zero());
+    assert!(!cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+    assert_eq!(cpu.ticks, 8);
+
+    // Test with carry flag set
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x0F;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(true);
+
+    cpu.call(Opcode::AdcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x11);
+    assert!(!cpu.registers.get_zero());
+    assert!(!cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+
+    // Test carry generation
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0xFF;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(false);
+
+    cpu.call(Opcode::AdcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x00);
+    assert!(cpu.registers.get_zero());
+    assert!(!cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(cpu.registers.get_carry());
+
+    // Test with carry flag set and overflow
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0xFF;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x00);
+    cpu.registers.carry(true);
+
+    cpu.call(Opcode::AdcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x00);
+    assert!(cpu.registers.get_zero());
+    assert!(!cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(cpu.registers.get_carry());
+}
+
+#[test]
+fn test_sub_hl_ptr() {
+    // Test SUB (HL) - Subtract memory from A
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x10;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+
+    cpu.call(Opcode::SubHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x0F);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(!cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+    assert_eq!(cpu.ticks, 8);
+
+    // Test zero result
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x42;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x42);
+
+    cpu.call(Opcode::SubHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x00);
+    assert!(cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(!cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+
+    // Test half carry
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x10;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+
+    cpu.call(Opcode::SubHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x0F);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(!cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+
+    // Test borrow/carry
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x00;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+
+    cpu.call(Opcode::SubHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0xFF);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(cpu.registers.get_carry());
+
+    // Test half carry condition (4-bit borrow)
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x20;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+
+    cpu.call(Opcode::SubHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x1F);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+}
+
+#[test]
+fn test_sbc_a_hl_ptr() {
+    // Test SBC A,(HL) - Subtract with carry using memory
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x10;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(false);
+
+    cpu.call(Opcode::SbcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x0F);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(!cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+    assert_eq!(cpu.ticks, 8);
+
+    // Test with carry flag set
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x10;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(true);
+
+    cpu.call(Opcode::SbcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x0E);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(!cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+
+    // Test zero result
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x01;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(false);
+
+    cpu.call(Opcode::SbcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x00);
+    assert!(cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(!cpu.registers.get_half_carry());
+    assert!(!cpu.registers.get_carry());
+
+    // Test borrow with carry
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x00;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x00);
+    cpu.registers.carry(true);
+
+    cpu.call(Opcode::SbcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0xFF);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(cpu.registers.get_carry());
+
+    // Test borrow from memory
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x00;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(false);
+
+    cpu.call(Opcode::SbcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0xFF);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
+    assert!(cpu.registers.get_carry());
+
+    // Test half carry edge case
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x20;
+    cpu.registers.h = 0x80;
+    cpu.registers.l = 0x00;
+    cpu.mmu.write(0x8000, 0x01);
+    cpu.registers.carry(true);
+
+    cpu.call(Opcode::SbcAHLPtr as u8);
+
+    assert_eq!(cpu.registers.a, 0x1E);
+    assert!(!cpu.registers.get_zero());
+    assert!(cpu.registers.get_negative());
+    assert!(cpu.registers.get_half_carry());
     assert!(!cpu.registers.get_carry());
 }
