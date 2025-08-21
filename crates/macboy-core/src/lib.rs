@@ -1,6 +1,12 @@
 // MacBoy Core - GameBoy Emulator Library
 // Core emulator logic without external dependencies
 
+#![allow(dead_code)]
+#![allow(unused_imports)]
+#![allow(unused_variables)]
+#![allow(unused_mut)]
+#![allow(unused_macros)]
+
 pub mod cartridge;
 pub mod cpu;
 pub mod gameboy;
