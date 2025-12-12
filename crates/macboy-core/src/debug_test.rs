@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod debug_tests {
-    use crate::cpu_comprehensive_tests::setup_cpu;
+    use crate::cpu_tests::setup_cpu;
     use crate::opcodes::Opcode;
 
     #[test]

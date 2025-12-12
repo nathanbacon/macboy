@@ -22,7 +22,9 @@ pub mod sprite;
 
 // Test modules
 #[cfg(test)]
-pub mod cpu_comprehensive_tests;
+pub mod cpu_tests;
+#[cfg(test)]
+pub mod opcode_tests;
 #[cfg(test)]
 pub mod debug_test;
 
