@@ -1,0 +1,6871 @@
+{
+  "timestamp": "1765578325",
+  "unprefixed": {
+    "0xC9": {
+      "opcode": "0xC9",
+      "mnemonic": "OP_C9",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x53": {
+      "opcode": "0x53",
+      "mnemonic": "OP_53",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFD": {
+      "opcode": "0xFD",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0x25": {
+      "opcode": "0x25",
+      "mnemonic": "OP_25",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x33": {
+      "opcode": "0x33",
+      "mnemonic": "OP_33",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x05": {
+      "opcode": "0x05",
+      "mnemonic": "OP_05",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "DEC B: half-borrow",
+          "description": "0x10 - 1 = 0x0F, half-borrow set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "1",
+            "h": "1",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "DEC B: result is zero",
+          "description": "0x01 - 1 = 0x00, zero flag set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "1",
+            "n": "1",
+            "h": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0E": {
+      "opcode": "0x0E",
+      "mnemonic": "OP_0E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x38": {
+      "opcode": "0x38",
+      "mnemonic": "OP_38",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x43": {
+      "opcode": "0x43",
+      "mnemonic": "OP_43",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4D": {
+      "opcode": "0x4D",
+      "mnemonic": "OP_4D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6E": {
+      "opcode": "0x6E",
+      "mnemonic": "OP_6E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x87": {
+      "opcode": "0x87",
+      "mnemonic": "OP_87",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "ADD A,A: normal addition",
+          "description": "0x10 + 0x10 = 0x20",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "c": "0",
+            "z": "0",
+            "n": "0",
+            "h": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "ADD A,A: half-carry",
+          "description": "0x08 + 0x08 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "c": "0",
+            "h": "1",
+            "z": "0",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "ADD A,A: carry",
+          "description": "0x80 + 0x80 = 0x00, carry and zero set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": false,
+            "c": true
+          },
+          "expected_flags": {
+            "n": "0",
+            "c": "1",
+            "h": "0",
+            "z": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "ADD A,A: both carries",
+          "description": "0x88 + 0x88 = 0x10, both carries set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": true
+          },
+          "expected_flags": {
+            "h": "1",
+            "c": "1",
+            "n": "0",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAE": {
+      "opcode": "0xAE",
+      "mnemonic": "OP_AE",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBA": {
+      "opcode": "0xBA",
+      "mnemonic": "OP_BA",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE0": {
+      "opcode": "0xE0",
+      "mnemonic": "OP_E0",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x19": {
+      "opcode": "0x19",
+      "mnemonic": "OP_19",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDE": {
+      "opcode": "0xDE",
+      "mnemonic": "OP_DE",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x52": {
+      "opcode": "0x52",
+      "mnemonic": "OP_52",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7B": {
+      "opcode": "0x7B",
+      "mnemonic": "OP_7B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x59": {
+      "opcode": "0x59",
+      "mnemonic": "OP_59",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x81": {
+      "opcode": "0x81",
+      "mnemonic": "OP_81",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x84": {
+      "opcode": "0x84",
+      "mnemonic": "OP_84",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3E": {
+      "opcode": "0x3E",
+      "mnemonic": "OP_3E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x63": {
+      "opcode": "0x63",
+      "mnemonic": "OP_63",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x95": {
+      "opcode": "0x95",
+      "mnemonic": "OP_95",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAB": {
+      "opcode": "0xAB",
+      "mnemonic": "OP_AB",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x80": {
+      "opcode": "0x80",
+      "mnemonic": "OP_80",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "ADD A,B: normal addition",
+          "description": "0x10 + 0x05 = 0x15",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "0",
+            "z": "0",
+            "n": "0",
+            "c": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "ADD A,B: half-carry",
+          "description": "0x0F + 0x01 = 0x10, half-carry",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "0",
+            "n": "0",
+            "c": "0",
+            "h": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "ADD A,B: carry",
+          "description": "0xFF + 0x01 = 0x00, carry and zero",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": true,
+            "c": true
+          },
+          "expected_flags": {
+            "z": "1",
+            "h": "1",
+            "c": "1",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x71": {
+      "opcode": "0x71",
+      "mnemonic": "OP_71",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEC": {
+      "opcode": "0xEC",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0x00": {
+      "opcode": "0x00",
+      "mnemonic": "OP_00",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x83": {
+      "opcode": "0x83",
+      "mnemonic": "OP_83",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xED": {
+      "opcode": "0xED",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0x41": {
+      "opcode": "0x41",
+      "mnemonic": "OP_41",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4A": {
+      "opcode": "0x4A",
+      "mnemonic": "OP_4A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF4": {
+      "opcode": "0xF4",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0xD0": {
+      "opcode": "0xD0",
+      "mnemonic": "OP_D0",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2D": {
+      "opcode": "0x2D",
+      "mnemonic": "OP_2D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3A": {
+      "opcode": "0x3A",
+      "mnemonic": "OP_3A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7D": {
+      "opcode": "0x7D",
+      "mnemonic": "OP_7D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE1": {
+      "opcode": "0xE1",
+      "mnemonic": "OP_E1",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x01": {
+      "opcode": "0x01",
+      "mnemonic": "OP_01",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x99": {
+      "opcode": "0x99",
+      "mnemonic": "OP_99",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1B": {
+      "opcode": "0x1B",
+      "mnemonic": "OP_1B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAF": {
+      "opcode": "0xAF",
+      "mnemonic": "OP_AF",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "XOR A: self-XOR is zero",
+          "description": "A ^ A = 0, zero flag set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "c": "0",
+            "n": "0",
+            "z": "1",
+            "h": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x40": {
+      "opcode": "0x40",
+      "mnemonic": "OP_40",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4B": {
+      "opcode": "0x4B",
+      "mnemonic": "OP_4B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x09": {
+      "opcode": "0x09",
+      "mnemonic": "OP_09",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBC": {
+      "opcode": "0xBC",
+      "mnemonic": "OP_BC",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1A": {
+      "opcode": "0x1A",
+      "mnemonic": "OP_1A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x72": {
+      "opcode": "0x72",
+      "mnemonic": "OP_72",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x76": {
+      "opcode": "0x76",
+      "mnemonic": "HALT",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: HALT"
+    },
+    "0x79": {
+      "opcode": "0x79",
+      "mnemonic": "OP_79",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x32": {
+      "opcode": "0x32",
+      "mnemonic": "OP_32",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDB": {
+      "opcode": "0xDB",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0x34": {
+      "opcode": "0x34",
+      "mnemonic": "OP_34",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9F": {
+      "opcode": "0x9F",
+      "mnemonic": "OP_9F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA3": {
+      "opcode": "0xA3",
+      "mnemonic": "OP_A3",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4E": {
+      "opcode": "0x4E",
+      "mnemonic": "OP_4E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x56": {
+      "opcode": "0x56",
+      "mnemonic": "OP_56",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x97": {
+      "opcode": "0x97",
+      "mnemonic": "OP_97",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "SUB A: self-subtract is zero",
+          "description": "A - A = 0, zero flag set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "1",
+            "z": "1",
+            "c": "0",
+            "h": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF0": {
+      "opcode": "0xF0",
+      "mnemonic": "OP_F0",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD2": {
+      "opcode": "0xD2",
+      "mnemonic": "OP_D2",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF9": {
+      "opcode": "0xF9",
+      "mnemonic": "OP_F9",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2F": {
+      "opcode": "0x2F",
+      "mnemonic": "OP_2F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x31": {
+      "opcode": "0x31",
+      "mnemonic": "OP_31",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x15": {
+      "opcode": "0x15",
+      "mnemonic": "OP_15",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x46": {
+      "opcode": "0x46",
+      "mnemonic": "OP_46",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB6": {
+      "opcode": "0xB6",
+      "mnemonic": "OP_B6",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA1": {
+      "opcode": "0xA1",
+      "mnemonic": "OP_A1",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x90": {
+      "opcode": "0x90",
+      "mnemonic": "OP_90",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "SUB B: with half-borrow",
+          "description": "0x10 - 0x05 = 0x0B, half-borrow because 0 < 5",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "1",
+            "c": "0",
+            "z": "0",
+            "h": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "SUB B: no half-borrow",
+          "description": "0x18 - 0x05 = 0x13, no half-borrow because 8 >= 5",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "1",
+            "z": "0",
+            "h": "0",
+            "c": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "SUB B: half-borrow at boundary",
+          "description": "0x10 - 0x01 = 0x0F, half-borrow",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "0",
+            "c": "0",
+            "n": "1",
+            "h": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "SUB B: borrow",
+          "description": "0x00 - 0x01 = 0xFF, borrow",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": true,
+            "c": true
+          },
+          "expected_flags": {
+            "z": "0",
+            "c": "1",
+            "n": "1",
+            "h": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "SUB B: result zero",
+          "description": "0x10 - 0x10 = 0x00, zero flag",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "0",
+            "z": "1",
+            "n": "1",
+            "c": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x85": {
+      "opcode": "0x85",
+      "mnemonic": "OP_85",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8F": {
+      "opcode": "0x8F",
+      "mnemonic": "OP_8F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB0": {
+      "opcode": "0xB0",
+      "mnemonic": "OP_B0",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "OR B: normal OR",
+          "description": "0xF0 | 0x0F = 0xFF",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "h": "0",
+            "c": "0",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4F": {
+      "opcode": "0x4F",
+      "mnemonic": "OP_4F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD1": {
+      "opcode": "0xD1",
+      "mnemonic": "OP_D1",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0A": {
+      "opcode": "0x0A",
+      "mnemonic": "OP_0A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBE": {
+      "opcode": "0xBE",
+      "mnemonic": "OP_BE",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD7": {
+      "opcode": "0xD7",
+      "mnemonic": "OP_D7",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDA": {
+      "opcode": "0xDA",
+      "mnemonic": "OP_DA",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x37": {
+      "opcode": "0x37",
+      "mnemonic": "OP_37",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB7": {
+      "opcode": "0xB7",
+      "mnemonic": "OP_B7",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "OR A: self-OR",
+          "description": "A | A = A",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "c": "0",
+            "z": "0",
+            "n": "0",
+            "h": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "OR A: zero",
+          "description": "0 | 0 = 0, zero flag",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "0",
+            "z": "1",
+            "c": "0",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x88": {
+      "opcode": "0x88",
+      "mnemonic": "OP_88",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6F": {
+      "opcode": "0x6F",
+      "mnemonic": "OP_6F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB1": {
+      "opcode": "0xB1",
+      "mnemonic": "OP_B1",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEB": {
+      "opcode": "0xEB",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0xF3": {
+      "opcode": "0xF3",
+      "mnemonic": "OP_F3",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x45": {
+      "opcode": "0x45",
+      "mnemonic": "OP_45",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x65": {
+      "opcode": "0x65",
+      "mnemonic": "OP_65",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6C": {
+      "opcode": "0x6C",
+      "mnemonic": "OP_6C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA8": {
+      "opcode": "0xA8",
+      "mnemonic": "OP_A8",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "XOR B: normal XOR",
+          "description": "0xFF ^ 0x0F = 0xF0",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "0",
+            "c": "0",
+            "h": "0",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "XOR B: same value",
+          "description": "0x42 ^ 0x42 = 0x00, zero flag",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "1",
+            "n": "0",
+            "c": "0",
+            "h": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0F": {
+      "opcode": "0x0F",
+      "mnemonic": "OP_0F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x13": {
+      "opcode": "0x13",
+      "mnemonic": "OP_13",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCA": {
+      "opcode": "0xCA",
+      "mnemonic": "OP_CA",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8D": {
+      "opcode": "0x8D",
+      "mnemonic": "OP_8D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x30": {
+      "opcode": "0x30",
+      "mnemonic": "OP_30",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3C": {
+      "opcode": "0x3C",
+      "mnemonic": "OP_3C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "INC A: normal increment",
+          "description": "0x10 + 1 = 0x11, no flags",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "z": "0",
+            "h": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "INC A: half-carry",
+          "description": "0x0F + 1 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "h": "1",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "INC A: overflow to zero",
+          "description": "0xFF + 1 = 0x00, zero and half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "z": "1",
+            "h": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "INC A: half-carry boundary 2F",
+          "description": "0x2F + 1 = 0x30, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "z": "0",
+            "h": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA4": {
+      "opcode": "0xA4",
+      "mnemonic": "OP_A4",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7F": {
+      "opcode": "0x7F",
+      "mnemonic": "OP_7F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x17": {
+      "opcode": "0x17",
+      "mnemonic": "OP_17",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF5": {
+      "opcode": "0xF5",
+      "mnemonic": "OP_F5",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDD": {
+      "opcode": "0xDD",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0xAD": {
+      "opcode": "0xAD",
+      "mnemonic": "OP_AD",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x35": {
+      "opcode": "0x35",
+      "mnemonic": "OP_35",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFE": {
+      "opcode": "0xFE",
+      "mnemonic": "OP_FE",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2B": {
+      "opcode": "0x2B",
+      "mnemonic": "OP_2B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x86": {
+      "opcode": "0x86",
+      "mnemonic": "OP_86",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x89": {
+      "opcode": "0x89",
+      "mnemonic": "OP_89",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF7": {
+      "opcode": "0xF7",
+      "mnemonic": "OP_F7",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x20": {
+      "opcode": "0x20",
+      "mnemonic": "OP_20",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE7": {
+      "opcode": "0xE7",
+      "mnemonic": "OP_E7",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x06": {
+      "opcode": "0x06",
+      "mnemonic": "OP_06",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x91": {
+      "opcode": "0x91",
+      "mnemonic": "OP_91",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE5": {
+      "opcode": "0xE5",
+      "mnemonic": "OP_E5",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x12": {
+      "opcode": "0x12",
+      "mnemonic": "OP_12",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFF": {
+      "opcode": "0xFF",
+      "mnemonic": "OP_FF",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x50": {
+      "opcode": "0x50",
+      "mnemonic": "OP_50",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x23": {
+      "opcode": "0x23",
+      "mnemonic": "OP_23",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x67": {
+      "opcode": "0x67",
+      "mnemonic": "OP_67",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x66": {
+      "opcode": "0x66",
+      "mnemonic": "OP_66",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7E": {
+      "opcode": "0x7E",
+      "mnemonic": "OP_7E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x11": {
+      "opcode": "0x11",
+      "mnemonic": "OP_11",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBB": {
+      "opcode": "0xBB",
+      "mnemonic": "OP_BB",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD4": {
+      "opcode": "0xD4",
+      "mnemonic": "OP_D4",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x16": {
+      "opcode": "0x16",
+      "mnemonic": "OP_16",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x93": {
+      "opcode": "0x93",
+      "mnemonic": "OP_93",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBD": {
+      "opcode": "0xBD",
+      "mnemonic": "OP_BD",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE4": {
+      "opcode": "0xE4",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0x2E": {
+      "opcode": "0x2E",
+      "mnemonic": "OP_2E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDC": {
+      "opcode": "0xDC",
+      "mnemonic": "OP_DC",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4C": {
+      "opcode": "0x4C",
+      "mnemonic": "OP_4C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9C": {
+      "opcode": "0x9C",
+      "mnemonic": "OP_9C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA6": {
+      "opcode": "0xA6",
+      "mnemonic": "OP_A6",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE6": {
+      "opcode": "0xE6",
+      "mnemonic": "OP_E6",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8B": {
+      "opcode": "0x8B",
+      "mnemonic": "OP_8B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3D": {
+      "opcode": "0x3D",
+      "mnemonic": "OP_3D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "DEC A: normal decrement",
+          "description": "0x10 - 1 = 0x0F, no special flags",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "1",
+            "z": "0",
+            "n": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "DEC A: no half-borrow",
+          "description": "0x11 - 1 = 0x10, no half-borrow",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "1",
+            "h": "0",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "DEC A: result is zero",
+          "description": "0x01 - 1 = 0x00, zero flag set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "0",
+            "z": "1",
+            "n": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "DEC A: underflow",
+          "description": "0x00 - 1 = 0xFF, half-borrow set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "1",
+            "z": "0",
+            "n": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC0": {
+      "opcode": "0xC0",
+      "mnemonic": "OP_C0",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x21": {
+      "opcode": "0x21",
+      "mnemonic": "OP_21",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x82": {
+      "opcode": "0x82",
+      "mnemonic": "OP_82",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA2": {
+      "opcode": "0xA2",
+      "mnemonic": "OP_A2",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x04": {
+      "opcode": "0x04",
+      "mnemonic": "OP_04",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "INC B: normal increment",
+          "description": "0x10 + 1 = 0x11, no flags",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "h": "0",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "INC B: half-carry",
+          "description": "0x0F + 1 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "1",
+            "z": "0",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "INC B: overflow to zero",
+          "description": "0xFF + 1 = 0x00, zero and half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "1",
+            "h": "1",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x03": {
+      "opcode": "0x03",
+      "mnemonic": "OP_03",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5F": {
+      "opcode": "0x5F",
+      "mnemonic": "OP_5F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5D": {
+      "opcode": "0x5D",
+      "mnemonic": "OP_5D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC8": {
+      "opcode": "0xC8",
+      "mnemonic": "OP_C8",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCE": {
+      "opcode": "0xCE",
+      "mnemonic": "OP_CE",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFC": {
+      "opcode": "0xFC",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0xE8": {
+      "opcode": "0xE8",
+      "mnemonic": "OP_E8",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCB": {
+      "opcode": "0xCB",
+      "mnemonic": "PREFIX",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: PREFIX"
+    },
+    "0x78": {
+      "opcode": "0x78",
+      "mnemonic": "OP_78",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x47": {
+      "opcode": "0x47",
+      "mnemonic": "OP_47",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBF": {
+      "opcode": "0xBF",
+      "mnemonic": "OP_BF",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "CP A: self-compare",
+          "description": "A - A = 0, zero flag set, A unchanged",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "1",
+            "c": "0",
+            "h": "0",
+            "z": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE3": {
+      "opcode": "0xE3",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0x18": {
+      "opcode": "0x18",
+      "mnemonic": "OP_18",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAA": {
+      "opcode": "0xAA",
+      "mnemonic": "OP_AA",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x92": {
+      "opcode": "0x92",
+      "mnemonic": "OP_92",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x77": {
+      "opcode": "0x77",
+      "mnemonic": "OP_77",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2A": {
+      "opcode": "0x2A",
+      "mnemonic": "OP_2A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAC": {
+      "opcode": "0xAC",
+      "mnemonic": "OP_AC",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF6": {
+      "opcode": "0xF6",
+      "mnemonic": "OP_F6",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB9": {
+      "opcode": "0xB9",
+      "mnemonic": "OP_B9",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD8": {
+      "opcode": "0xD8",
+      "mnemonic": "OP_D8",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC2": {
+      "opcode": "0xC2",
+      "mnemonic": "OP_C2",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC7": {
+      "opcode": "0xC7",
+      "mnemonic": "OP_C7",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD9": {
+      "opcode": "0xD9",
+      "mnemonic": "OP_D9",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEF": {
+      "opcode": "0xEF",
+      "mnemonic": "OP_EF",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3B": {
+      "opcode": "0x3B",
+      "mnemonic": "OP_3B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA9": {
+      "opcode": "0xA9",
+      "mnemonic": "OP_A9",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x48": {
+      "opcode": "0x48",
+      "mnemonic": "OP_48",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5A": {
+      "opcode": "0x5A",
+      "mnemonic": "OP_5A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x61": {
+      "opcode": "0x61",
+      "mnemonic": "OP_61",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC3": {
+      "opcode": "0xC3",
+      "mnemonic": "OP_C3",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x27": {
+      "opcode": "0x27",
+      "mnemonic": "OP_27",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA0": {
+      "opcode": "0xA0",
+      "mnemonic": "OP_A0",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "AND B: normal AND",
+          "description": "0xFF & 0x0F = 0x0F",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "0",
+            "c": "0",
+            "h": "1",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "AND B: result zero",
+          "description": "0xF0 & 0x0F = 0x00, zero flag",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "z": "1",
+            "h": "1",
+            "c": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7A": {
+      "opcode": "0x7A",
+      "mnemonic": "OP_7A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x39": {
+      "opcode": "0x39",
+      "mnemonic": "OP_39",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1F": {
+      "opcode": "0x1F",
+      "mnemonic": "OP_1F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9D": {
+      "opcode": "0x9D",
+      "mnemonic": "OP_9D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC1": {
+      "opcode": "0xC1",
+      "mnemonic": "OP_C1",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x49": {
+      "opcode": "0x49",
+      "mnemonic": "OP_49",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0D": {
+      "opcode": "0x0D",
+      "mnemonic": "OP_0D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x70": {
+      "opcode": "0x70",
+      "mnemonic": "OP_70",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEA": {
+      "opcode": "0xEA",
+      "mnemonic": "OP_EA",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x51": {
+      "opcode": "0x51",
+      "mnemonic": "OP_51",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7C": {
+      "opcode": "0x7C",
+      "mnemonic": "OP_7C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCC": {
+      "opcode": "0xCC",
+      "mnemonic": "OP_CC",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCD": {
+      "opcode": "0xCD",
+      "mnemonic": "OP_CD",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x14": {
+      "opcode": "0x14",
+      "mnemonic": "OP_14",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "INC D: half-carry",
+          "description": "0x0F + 1 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "1",
+            "z": "0",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD3": {
+      "opcode": "0xD3",
+      "mnemonic": "ILLEGAL",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: ILLEGAL"
+    },
+    "0x5C": {
+      "opcode": "0x5C",
+      "mnemonic": "OP_5C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x24": {
+      "opcode": "0x24",
+      "mnemonic": "OP_24",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "INC H: half-carry",
+          "description": "0x0F + 1 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "0",
+            "n": "0",
+            "h": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCF": {
+      "opcode": "0xCF",
+      "mnemonic": "OP_CF",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF2": {
+      "opcode": "0xF2",
+      "mnemonic": "OP_F2",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x74": {
+      "opcode": "0x74",
+      "mnemonic": "OP_74",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6D": {
+      "opcode": "0x6D",
+      "mnemonic": "OP_6D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB4": {
+      "opcode": "0xB4",
+      "mnemonic": "OP_B4",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFA": {
+      "opcode": "0xFA",
+      "mnemonic": "OP_FA",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB8": {
+      "opcode": "0xB8",
+      "mnemonic": "OP_B8",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "CP B: A > B",
+          "description": "0x42 - 0x10, no flags except N",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "1",
+            "c": "0",
+            "h": "0",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "CP B: A == B",
+          "description": "0x42 - 0x42 = 0, zero flag",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": true,
+            "h": false,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "0",
+            "c": "0",
+            "z": "1",
+            "n": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "CP B: A < B",
+          "description": "0x10 - 0x42, carry flag (borrow)",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": true,
+            "h": true,
+            "c": true
+          },
+          "expected_flags": {
+            "z": "0",
+            "n": "1",
+            "h": "1",
+            "c": "1"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x57": {
+      "opcode": "0x57",
+      "mnemonic": "OP_57",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x73": {
+      "opcode": "0x73",
+      "mnemonic": "OP_73",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x69": {
+      "opcode": "0x69",
+      "mnemonic": "OP_69",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8A": {
+      "opcode": "0x8A",
+      "mnemonic": "OP_8A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0B": {
+      "opcode": "0x0B",
+      "mnemonic": "OP_0B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6B": {
+      "opcode": "0x6B",
+      "mnemonic": "OP_6B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1D": {
+      "opcode": "0x1D",
+      "mnemonic": "OP_1D",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF1": {
+      "opcode": "0xF1",
+      "mnemonic": "OP_F1",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0C": {
+      "opcode": "0x0C",
+      "mnemonic": "OP_0C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "INC C: half-carry",
+          "description": "0x0F + 1 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "1",
+            "z": "0",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x02": {
+      "opcode": "0x02",
+      "mnemonic": "OP_02",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x98": {
+      "opcode": "0x98",
+      "mnemonic": "OP_98",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB3": {
+      "opcode": "0xB3",
+      "mnemonic": "OP_B3",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x44": {
+      "opcode": "0x44",
+      "mnemonic": "OP_44",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x22": {
+      "opcode": "0x22",
+      "mnemonic": "OP_22",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x55": {
+      "opcode": "0x55",
+      "mnemonic": "OP_55",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x60": {
+      "opcode": "0x60",
+      "mnemonic": "OP_60",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC5": {
+      "opcode": "0xC5",
+      "mnemonic": "OP_C5",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8E": {
+      "opcode": "0x8E",
+      "mnemonic": "OP_8E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9A": {
+      "opcode": "0x9A",
+      "mnemonic": "OP_9A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x29": {
+      "opcode": "0x29",
+      "mnemonic": "OP_29",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x58": {
+      "opcode": "0x58",
+      "mnemonic": "OP_58",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1E": {
+      "opcode": "0x1E",
+      "mnemonic": "OP_1E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x28": {
+      "opcode": "0x28",
+      "mnemonic": "OP_28",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB5": {
+      "opcode": "0xB5",
+      "mnemonic": "OP_B5",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8C": {
+      "opcode": "0x8C",
+      "mnemonic": "OP_8C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE9": {
+      "opcode": "0xE9",
+      "mnemonic": "OP_E9",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF8": {
+      "opcode": "0xF8",
+      "mnemonic": "OP_F8",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC4": {
+      "opcode": "0xC4",
+      "mnemonic": "OP_C4",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x94": {
+      "opcode": "0x94",
+      "mnemonic": "OP_94",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x26": {
+      "opcode": "0x26",
+      "mnemonic": "OP_26",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6A": {
+      "opcode": "0x6A",
+      "mnemonic": "OP_6A",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD5": {
+      "opcode": "0xD5",
+      "mnemonic": "OP_D5",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD6": {
+      "opcode": "0xD6",
+      "mnemonic": "OP_D6",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2C": {
+      "opcode": "0x2C",
+      "mnemonic": "OP_2C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "INC L: half-carry",
+          "description": "0x0F + 1 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "n": "0",
+            "h": "1",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA7": {
+      "opcode": "0xA7",
+      "mnemonic": "OP_A7",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "AND A: self-AND",
+          "description": "A & A = A",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "c": "0",
+            "z": "0",
+            "h": "1",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        },
+        {
+          "name": "AND A: zero",
+          "description": "0 & 0 = 0, zero flag",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": true,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "z": "1",
+            "h": "1",
+            "c": "0",
+            "n": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x64": {
+      "opcode": "0x64",
+      "mnemonic": "OP_64",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x08": {
+      "opcode": "0x08",
+      "mnemonic": "OP_08",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA5": {
+      "opcode": "0xA5",
+      "mnemonic": "OP_A5",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEE": {
+      "opcode": "0xEE",
+      "mnemonic": "OP_EE",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFB": {
+      "opcode": "0xFB",
+      "mnemonic": "OP_FB",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB2": {
+      "opcode": "0xB2",
+      "mnemonic": "OP_B2",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x42": {
+      "opcode": "0x42",
+      "mnemonic": "OP_42",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x54": {
+      "opcode": "0x54",
+      "mnemonic": "OP_54",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9E": {
+      "opcode": "0x9E",
+      "mnemonic": "OP_9E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x75": {
+      "opcode": "0x75",
+      "mnemonic": "OP_75",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9B": {
+      "opcode": "0x9B",
+      "mnemonic": "OP_9B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC6": {
+      "opcode": "0xC6",
+      "mnemonic": "OP_C6",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1C": {
+      "opcode": "0x1C",
+      "mnemonic": "OP_1C",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "test_results": [
+        {
+          "name": "INC E: half-carry",
+          "description": "0x0F + 1 = 0x10, half-carry set",
+          "passed": true,
+          "error": null,
+          "flags_before": {
+            "z": false,
+            "n": false,
+            "h": false,
+            "c": false
+          },
+          "flags_after": {
+            "z": false,
+            "n": false,
+            "h": true,
+            "c": false
+          },
+          "expected_flags": {
+            "h": "1",
+            "n": "0",
+            "z": "0"
+          },
+          "flag_mismatches": [],
+          "cycles": 8,
+          "register_mismatches": []
+        }
+      ],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x96": {
+      "opcode": "0x96",
+      "mnemonic": "OP_96",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x68": {
+      "opcode": "0x68",
+      "mnemonic": "OP_68",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x10": {
+      "opcode": "0x10",
+      "mnemonic": "STOP",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": "Skipped: STOP"
+    },
+    "0x3F": {
+      "opcode": "0x3F",
+      "mnemonic": "OP_3F",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE2": {
+      "opcode": "0xE2",
+      "mnemonic": "OP_E2",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDF": {
+      "opcode": "0xDF",
+      "mnemonic": "OP_DF",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x07": {
+      "opcode": "0x07",
+      "mnemonic": "OP_07",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5B": {
+      "opcode": "0x5B",
+      "mnemonic": "OP_5B",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5E": {
+      "opcode": "0x5E",
+      "mnemonic": "OP_5E",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x36": {
+      "opcode": "0x36",
+      "mnemonic": "OP_36",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x62": {
+      "opcode": "0x62",
+      "mnemonic": "OP_62",
+      "operands": "",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    }
+  },
+  "cbprefixed": {
+    "0x51": {
+      "opcode": "0x51",
+      "mnemonic": "BIT",
+      "operands": "2, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x25": {
+      "opcode": "0x25",
+      "mnemonic": "SLA",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x17": {
+      "opcode": "0x17",
+      "mnemonic": "RL",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEE": {
+      "opcode": "0xEE",
+      "mnemonic": "SET",
+      "operands": "5, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA0": {
+      "opcode": "0xA0",
+      "mnemonic": "RES",
+      "operands": "4, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x97": {
+      "opcode": "0x97",
+      "mnemonic": "RES",
+      "operands": "2, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD0": {
+      "opcode": "0xD0",
+      "mnemonic": "SET",
+      "operands": "2, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x53": {
+      "opcode": "0x53",
+      "mnemonic": "BIT",
+      "operands": "2, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5C": {
+      "opcode": "0x5C",
+      "mnemonic": "BIT",
+      "operands": "3, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x86": {
+      "opcode": "0x86",
+      "mnemonic": "RES",
+      "operands": "0, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC2": {
+      "opcode": "0xC2",
+      "mnemonic": "SET",
+      "operands": "0, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBF": {
+      "opcode": "0xBF",
+      "mnemonic": "RES",
+      "operands": "7, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2D": {
+      "opcode": "0x2D",
+      "mnemonic": "SRA",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEF": {
+      "opcode": "0xEF",
+      "mnemonic": "SET",
+      "operands": "5, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x04": {
+      "opcode": "0x04",
+      "mnemonic": "RLC",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x75": {
+      "opcode": "0x75",
+      "mnemonic": "BIT",
+      "operands": "6, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x37": {
+      "opcode": "0x37",
+      "mnemonic": "SWAP",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x98": {
+      "opcode": "0x98",
+      "mnemonic": "RES",
+      "operands": "3, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x68": {
+      "opcode": "0x68",
+      "mnemonic": "BIT",
+      "operands": "5, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x85": {
+      "opcode": "0x85",
+      "mnemonic": "RES",
+      "operands": "0, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE6": {
+      "opcode": "0xE6",
+      "mnemonic": "SET",
+      "operands": "4, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9F": {
+      "opcode": "0x9F",
+      "mnemonic": "RES",
+      "operands": "3, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE8": {
+      "opcode": "0xE8",
+      "mnemonic": "SET",
+      "operands": "5, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC9": {
+      "opcode": "0xC9",
+      "mnemonic": "SET",
+      "operands": "1, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x43": {
+      "opcode": "0x43",
+      "mnemonic": "BIT",
+      "operands": "0, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5D": {
+      "opcode": "0x5D",
+      "mnemonic": "BIT",
+      "operands": "3, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x81": {
+      "opcode": "0x81",
+      "mnemonic": "RES",
+      "operands": "0, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFB": {
+      "opcode": "0xFB",
+      "mnemonic": "SET",
+      "operands": "7, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x92": {
+      "opcode": "0x92",
+      "mnemonic": "RES",
+      "operands": "2, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xED": {
+      "opcode": "0xED",
+      "mnemonic": "SET",
+      "operands": "5, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1A": {
+      "opcode": "0x1A",
+      "mnemonic": "RR",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x80": {
+      "opcode": "0x80",
+      "mnemonic": "RES",
+      "operands": "0, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x72": {
+      "opcode": "0x72",
+      "mnemonic": "BIT",
+      "operands": "6, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFD": {
+      "opcode": "0xFD",
+      "mnemonic": "SET",
+      "operands": "7, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF3": {
+      "opcode": "0xF3",
+      "mnemonic": "SET",
+      "operands": "6, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF6": {
+      "opcode": "0xF6",
+      "mnemonic": "SET",
+      "operands": "6, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x64": {
+      "opcode": "0x64",
+      "mnemonic": "BIT",
+      "operands": "4, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD7": {
+      "opcode": "0xD7",
+      "mnemonic": "SET",
+      "operands": "2, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE9": {
+      "opcode": "0xE9",
+      "mnemonic": "SET",
+      "operands": "5, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3B": {
+      "opcode": "0x3B",
+      "mnemonic": "SRL",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9B": {
+      "opcode": "0x9B",
+      "mnemonic": "RES",
+      "operands": "3, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x58": {
+      "opcode": "0x58",
+      "mnemonic": "BIT",
+      "operands": "3, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x35": {
+      "opcode": "0x35",
+      "mnemonic": "SWAP",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD3": {
+      "opcode": "0xD3",
+      "mnemonic": "SET",
+      "operands": "2, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0A": {
+      "opcode": "0x0A",
+      "mnemonic": "RRC",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x42": {
+      "opcode": "0x42",
+      "mnemonic": "BIT",
+      "operands": "0, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE0": {
+      "opcode": "0xE0",
+      "mnemonic": "SET",
+      "operands": "4, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x61": {
+      "opcode": "0x61",
+      "mnemonic": "BIT",
+      "operands": "4, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6A": {
+      "opcode": "0x6A",
+      "mnemonic": "BIT",
+      "operands": "5, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC3": {
+      "opcode": "0xC3",
+      "mnemonic": "SET",
+      "operands": "0, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x83": {
+      "opcode": "0x83",
+      "mnemonic": "RES",
+      "operands": "0, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5B": {
+      "opcode": "0x5B",
+      "mnemonic": "BIT",
+      "operands": "3, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x32": {
+      "opcode": "0x32",
+      "mnemonic": "SWAP",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE3": {
+      "opcode": "0xE3",
+      "mnemonic": "SET",
+      "operands": "4, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE4": {
+      "opcode": "0xE4",
+      "mnemonic": "SET",
+      "operands": "4, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3A": {
+      "opcode": "0x3A",
+      "mnemonic": "SRL",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA3": {
+      "opcode": "0xA3",
+      "mnemonic": "RES",
+      "operands": "4, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5A": {
+      "opcode": "0x5A",
+      "mnemonic": "BIT",
+      "operands": "3, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8B": {
+      "opcode": "0x8B",
+      "mnemonic": "RES",
+      "operands": "1, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4B": {
+      "opcode": "0x4B",
+      "mnemonic": "BIT",
+      "operands": "1, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4F": {
+      "opcode": "0x4F",
+      "mnemonic": "BIT",
+      "operands": "1, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCA": {
+      "opcode": "0xCA",
+      "mnemonic": "SET",
+      "operands": "1, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x49": {
+      "opcode": "0x49",
+      "mnemonic": "BIT",
+      "operands": "1, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1F": {
+      "opcode": "0x1F",
+      "mnemonic": "RR",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6E": {
+      "opcode": "0x6E",
+      "mnemonic": "BIT",
+      "operands": "5, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD5": {
+      "opcode": "0xD5",
+      "mnemonic": "SET",
+      "operands": "2, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1E": {
+      "opcode": "0x1E",
+      "mnemonic": "RR",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x94": {
+      "opcode": "0x94",
+      "mnemonic": "RES",
+      "operands": "2, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBB": {
+      "opcode": "0xBB",
+      "mnemonic": "RES",
+      "operands": "7, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBE": {
+      "opcode": "0xBE",
+      "mnemonic": "RES",
+      "operands": "7, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC0": {
+      "opcode": "0xC0",
+      "mnemonic": "SET",
+      "operands": "0, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7D": {
+      "opcode": "0x7D",
+      "mnemonic": "BIT",
+      "operands": "7, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x54": {
+      "opcode": "0x54",
+      "mnemonic": "BIT",
+      "operands": "2, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x69": {
+      "opcode": "0x69",
+      "mnemonic": "BIT",
+      "operands": "5, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x57": {
+      "opcode": "0x57",
+      "mnemonic": "BIT",
+      "operands": "2, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDC": {
+      "opcode": "0xDC",
+      "mnemonic": "SET",
+      "operands": "3, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF1": {
+      "opcode": "0xF1",
+      "mnemonic": "SET",
+      "operands": "6, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD8": {
+      "opcode": "0xD8",
+      "mnemonic": "SET",
+      "operands": "3, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x48": {
+      "opcode": "0x48",
+      "mnemonic": "BIT",
+      "operands": "1, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD2": {
+      "opcode": "0xD2",
+      "mnemonic": "SET",
+      "operands": "2, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4E": {
+      "opcode": "0x4E",
+      "mnemonic": "BIT",
+      "operands": "1, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAF": {
+      "opcode": "0xAF",
+      "mnemonic": "RES",
+      "operands": "5, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x06": {
+      "opcode": "0x06",
+      "mnemonic": "RLC",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x22": {
+      "opcode": "0x22",
+      "mnemonic": "SLA",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x21": {
+      "opcode": "0x21",
+      "mnemonic": "SLA",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x01": {
+      "opcode": "0x01",
+      "mnemonic": "RLC",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x46": {
+      "opcode": "0x46",
+      "mnemonic": "BIT",
+      "operands": "0, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD1": {
+      "opcode": "0xD1",
+      "mnemonic": "SET",
+      "operands": "2, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x82": {
+      "opcode": "0x82",
+      "mnemonic": "RES",
+      "operands": "0, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x02": {
+      "opcode": "0x02",
+      "mnemonic": "RLC",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x23": {
+      "opcode": "0x23",
+      "mnemonic": "SLA",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x36": {
+      "opcode": "0x36",
+      "mnemonic": "SWAP",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9C": {
+      "opcode": "0x9C",
+      "mnemonic": "RES",
+      "operands": "3, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCC": {
+      "opcode": "0xCC",
+      "mnemonic": "SET",
+      "operands": "1, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6B": {
+      "opcode": "0x6B",
+      "mnemonic": "BIT",
+      "operands": "5, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD6": {
+      "opcode": "0xD6",
+      "mnemonic": "SET",
+      "operands": "2, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF9": {
+      "opcode": "0xF9",
+      "mnemonic": "SET",
+      "operands": "7, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE2": {
+      "opcode": "0xE2",
+      "mnemonic": "SET",
+      "operands": "4, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x07": {
+      "opcode": "0x07",
+      "mnemonic": "RLC",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4D": {
+      "opcode": "0x4D",
+      "mnemonic": "BIT",
+      "operands": "1, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2A": {
+      "opcode": "0x2A",
+      "mnemonic": "SRA",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBA": {
+      "opcode": "0xBA",
+      "mnemonic": "RES",
+      "operands": "7, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2C": {
+      "opcode": "0x2C",
+      "mnemonic": "SRA",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x00": {
+      "opcode": "0x00",
+      "mnemonic": "RLC",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x73": {
+      "opcode": "0x73",
+      "mnemonic": "BIT",
+      "operands": "6, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2F": {
+      "opcode": "0x2F",
+      "mnemonic": "SRA",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE1": {
+      "opcode": "0xE1",
+      "mnemonic": "SET",
+      "operands": "4, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF2": {
+      "opcode": "0xF2",
+      "mnemonic": "SET",
+      "operands": "6, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x78": {
+      "opcode": "0x78",
+      "mnemonic": "BIT",
+      "operands": "7, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDD": {
+      "opcode": "0xDD",
+      "mnemonic": "SET",
+      "operands": "3, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x18": {
+      "opcode": "0x18",
+      "mnemonic": "RR",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE7": {
+      "opcode": "0xE7",
+      "mnemonic": "SET",
+      "operands": "4, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x16": {
+      "opcode": "0x16",
+      "mnemonic": "RL",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x09": {
+      "opcode": "0x09",
+      "mnemonic": "RRC",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x10": {
+      "opcode": "0x10",
+      "mnemonic": "RL",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x27": {
+      "opcode": "0x27",
+      "mnemonic": "SLA",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA5": {
+      "opcode": "0xA5",
+      "mnemonic": "RES",
+      "operands": "4, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC6": {
+      "opcode": "0xC6",
+      "mnemonic": "SET",
+      "operands": "0, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x77": {
+      "opcode": "0x77",
+      "mnemonic": "BIT",
+      "operands": "6, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x19": {
+      "opcode": "0x19",
+      "mnemonic": "RR",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x20": {
+      "opcode": "0x20",
+      "mnemonic": "SLA",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x89": {
+      "opcode": "0x89",
+      "mnemonic": "RES",
+      "operands": "1, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7B": {
+      "opcode": "0x7B",
+      "mnemonic": "BIT",
+      "operands": "7, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x95": {
+      "opcode": "0x95",
+      "mnemonic": "RES",
+      "operands": "2, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x96": {
+      "opcode": "0x96",
+      "mnemonic": "RES",
+      "operands": "2, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x91": {
+      "opcode": "0x91",
+      "mnemonic": "RES",
+      "operands": "2, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4A": {
+      "opcode": "0x4A",
+      "mnemonic": "BIT",
+      "operands": "1, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x74": {
+      "opcode": "0x74",
+      "mnemonic": "BIT",
+      "operands": "6, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFF": {
+      "opcode": "0xFF",
+      "mnemonic": "SET",
+      "operands": "7, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8C": {
+      "opcode": "0x8C",
+      "mnemonic": "RES",
+      "operands": "1, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x45": {
+      "opcode": "0x45",
+      "mnemonic": "BIT",
+      "operands": "0, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAC": {
+      "opcode": "0xAC",
+      "mnemonic": "RES",
+      "operands": "5, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x50": {
+      "opcode": "0x50",
+      "mnemonic": "BIT",
+      "operands": "2, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x28": {
+      "opcode": "0x28",
+      "mnemonic": "SRA",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x76": {
+      "opcode": "0x76",
+      "mnemonic": "BIT",
+      "operands": "6, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9E": {
+      "opcode": "0x9E",
+      "mnemonic": "RES",
+      "operands": "3, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x12": {
+      "opcode": "0x12",
+      "mnemonic": "RL",
+      "operands": "D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x39": {
+      "opcode": "0x39",
+      "mnemonic": "SRL",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA1": {
+      "opcode": "0xA1",
+      "mnemonic": "RES",
+      "operands": "4, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3D": {
+      "opcode": "0x3D",
+      "mnemonic": "SRL",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x67": {
+      "opcode": "0x67",
+      "mnemonic": "BIT",
+      "operands": "4, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7E": {
+      "opcode": "0x7E",
+      "mnemonic": "BIT",
+      "operands": "7, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8F": {
+      "opcode": "0x8F",
+      "mnemonic": "RES",
+      "operands": "1, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC5": {
+      "opcode": "0xC5",
+      "mnemonic": "SET",
+      "operands": "0, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x33": {
+      "opcode": "0x33",
+      "mnemonic": "SWAP",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x44": {
+      "opcode": "0x44",
+      "mnemonic": "BIT",
+      "operands": "0, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCF": {
+      "opcode": "0xCF",
+      "mnemonic": "SET",
+      "operands": "1, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x62": {
+      "opcode": "0x62",
+      "mnemonic": "BIT",
+      "operands": "4, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6C": {
+      "opcode": "0x6C",
+      "mnemonic": "BIT",
+      "operands": "5, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAA": {
+      "opcode": "0xAA",
+      "mnemonic": "RES",
+      "operands": "5, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDA": {
+      "opcode": "0xDA",
+      "mnemonic": "SET",
+      "operands": "3, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDB": {
+      "opcode": "0xDB",
+      "mnemonic": "SET",
+      "operands": "3, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF0": {
+      "opcode": "0xF0",
+      "mnemonic": "SET",
+      "operands": "6, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC8": {
+      "opcode": "0xC8",
+      "mnemonic": "SET",
+      "operands": "1, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x84": {
+      "opcode": "0x84",
+      "mnemonic": "RES",
+      "operands": "0, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x41": {
+      "opcode": "0x41",
+      "mnemonic": "BIT",
+      "operands": "0, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0C": {
+      "opcode": "0x0C",
+      "mnemonic": "RRC",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCE": {
+      "opcode": "0xCE",
+      "mnemonic": "SET",
+      "operands": "1, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEA": {
+      "opcode": "0xEA",
+      "mnemonic": "SET",
+      "operands": "5, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD9": {
+      "opcode": "0xD9",
+      "mnemonic": "SET",
+      "operands": "3, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEB": {
+      "opcode": "0xEB",
+      "mnemonic": "SET",
+      "operands": "5, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9A": {
+      "opcode": "0x9A",
+      "mnemonic": "RES",
+      "operands": "3, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x24": {
+      "opcode": "0x24",
+      "mnemonic": "SLA",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x47": {
+      "opcode": "0x47",
+      "mnemonic": "BIT",
+      "operands": "0, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB8": {
+      "opcode": "0xB8",
+      "mnemonic": "RES",
+      "operands": "7, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x79": {
+      "opcode": "0x79",
+      "mnemonic": "BIT",
+      "operands": "7, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB0": {
+      "opcode": "0xB0",
+      "mnemonic": "RES",
+      "operands": "6, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x55": {
+      "opcode": "0x55",
+      "mnemonic": "BIT",
+      "operands": "2, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB7": {
+      "opcode": "0xB7",
+      "mnemonic": "RES",
+      "operands": "6, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xE5": {
+      "opcode": "0xE5",
+      "mnemonic": "SET",
+      "operands": "4, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0E": {
+      "opcode": "0x0E",
+      "mnemonic": "RRC",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1D": {
+      "opcode": "0x1D",
+      "mnemonic": "RR",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7F": {
+      "opcode": "0x7F",
+      "mnemonic": "BIT",
+      "operands": "7, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xEC": {
+      "opcode": "0xEC",
+      "mnemonic": "SET",
+      "operands": "5, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF7": {
+      "opcode": "0xF7",
+      "mnemonic": "SET",
+      "operands": "6, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB2": {
+      "opcode": "0xB2",
+      "mnemonic": "RES",
+      "operands": "6, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x99": {
+      "opcode": "0x99",
+      "mnemonic": "RES",
+      "operands": "3, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF8": {
+      "opcode": "0xF8",
+      "mnemonic": "SET",
+      "operands": "7, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8E": {
+      "opcode": "0x8E",
+      "mnemonic": "RES",
+      "operands": "1, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDF": {
+      "opcode": "0xDF",
+      "mnemonic": "SET",
+      "operands": "3, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5F": {
+      "opcode": "0x5F",
+      "mnemonic": "BIT",
+      "operands": "3, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFE": {
+      "opcode": "0xFE",
+      "mnemonic": "SET",
+      "operands": "7, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x14": {
+      "opcode": "0x14",
+      "mnemonic": "RL",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2B": {
+      "opcode": "0x2B",
+      "mnemonic": "SRA",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x71": {
+      "opcode": "0x71",
+      "mnemonic": "BIT",
+      "operands": "6, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x56": {
+      "opcode": "0x56",
+      "mnemonic": "BIT",
+      "operands": "2, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0D": {
+      "opcode": "0x0D",
+      "mnemonic": "RRC",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x59": {
+      "opcode": "0x59",
+      "mnemonic": "BIT",
+      "operands": "3, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA8": {
+      "opcode": "0xA8",
+      "mnemonic": "RES",
+      "operands": "5, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA7": {
+      "opcode": "0xA7",
+      "mnemonic": "RES",
+      "operands": "4, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA9": {
+      "opcode": "0xA9",
+      "mnemonic": "RES",
+      "operands": "5, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF4": {
+      "opcode": "0xF4",
+      "mnemonic": "SET",
+      "operands": "6, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x88": {
+      "opcode": "0x88",
+      "mnemonic": "RES",
+      "operands": "1, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x29": {
+      "opcode": "0x29",
+      "mnemonic": "SRA",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFA": {
+      "opcode": "0xFA",
+      "mnemonic": "SET",
+      "operands": "7, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB5": {
+      "opcode": "0xB5",
+      "mnemonic": "RES",
+      "operands": "6, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8D": {
+      "opcode": "0x8D",
+      "mnemonic": "RES",
+      "operands": "1, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB1": {
+      "opcode": "0xB1",
+      "mnemonic": "RES",
+      "operands": "6, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x60": {
+      "opcode": "0x60",
+      "mnemonic": "BIT",
+      "operands": "4, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x8A": {
+      "opcode": "0x8A",
+      "mnemonic": "RES",
+      "operands": "1, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x05": {
+      "opcode": "0x05",
+      "mnemonic": "RLC",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x26": {
+      "opcode": "0x26",
+      "mnemonic": "SLA",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x87": {
+      "opcode": "0x87",
+      "mnemonic": "RES",
+      "operands": "0, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA2": {
+      "opcode": "0xA2",
+      "mnemonic": "RES",
+      "operands": "4, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x40": {
+      "opcode": "0x40",
+      "mnemonic": "BIT",
+      "operands": "0, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x70": {
+      "opcode": "0x70",
+      "mnemonic": "BIT",
+      "operands": "6, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC1": {
+      "opcode": "0xC1",
+      "mnemonic": "SET",
+      "operands": "0, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3C": {
+      "opcode": "0x3C",
+      "mnemonic": "SRL",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3E": {
+      "opcode": "0x3E",
+      "mnemonic": "SRL",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA4": {
+      "opcode": "0xA4",
+      "mnemonic": "RES",
+      "operands": "4, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x2E": {
+      "opcode": "0x2E",
+      "mnemonic": "SRA",
+      "operands": "(HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x15": {
+      "opcode": "0x15",
+      "mnemonic": "RL",
+      "operands": "L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB3": {
+      "opcode": "0xB3",
+      "mnemonic": "RES",
+      "operands": "6, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCD": {
+      "opcode": "0xCD",
+      "mnemonic": "SET",
+      "operands": "1, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xDE": {
+      "opcode": "0xDE",
+      "mnemonic": "SET",
+      "operands": "3, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x93": {
+      "opcode": "0x93",
+      "mnemonic": "RES",
+      "operands": "2, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB9": {
+      "opcode": "0xB9",
+      "mnemonic": "RES",
+      "operands": "7, C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1C": {
+      "opcode": "0x1C",
+      "mnemonic": "RR",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAB": {
+      "opcode": "0xAB",
+      "mnemonic": "RES",
+      "operands": "5, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xA6": {
+      "opcode": "0xA6",
+      "mnemonic": "RES",
+      "operands": "4, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0B": {
+      "opcode": "0x0B",
+      "mnemonic": "RRC",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB6": {
+      "opcode": "0xB6",
+      "mnemonic": "RES",
+      "operands": "6, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAD": {
+      "opcode": "0xAD",
+      "mnemonic": "RES",
+      "operands": "5, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x1B": {
+      "opcode": "0x1B",
+      "mnemonic": "RR",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x31": {
+      "opcode": "0x31",
+      "mnemonic": "SWAP",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC4": {
+      "opcode": "0xC4",
+      "mnemonic": "SET",
+      "operands": "0, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x3F": {
+      "opcode": "0x3F",
+      "mnemonic": "SRL",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x52": {
+      "opcode": "0x52",
+      "mnemonic": "BIT",
+      "operands": "2, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xCB": {
+      "opcode": "0xCB",
+      "mnemonic": "SET",
+      "operands": "1, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x65": {
+      "opcode": "0x65",
+      "mnemonic": "BIT",
+      "operands": "4, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xFC": {
+      "opcode": "0xFC",
+      "mnemonic": "SET",
+      "operands": "7, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x66": {
+      "opcode": "0x66",
+      "mnemonic": "BIT",
+      "operands": "4, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xD4": {
+      "opcode": "0xD4",
+      "mnemonic": "SET",
+      "operands": "2, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x08": {
+      "opcode": "0x08",
+      "mnemonic": "RRC",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x4C": {
+      "opcode": "0x4C",
+      "mnemonic": "BIT",
+      "operands": "1, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x30": {
+      "opcode": "0x30",
+      "mnemonic": "SWAP",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x63": {
+      "opcode": "0x63",
+      "mnemonic": "BIT",
+      "operands": "4, E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xAE": {
+      "opcode": "0xAE",
+      "mnemonic": "RES",
+      "operands": "5, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xB4": {
+      "opcode": "0xB4",
+      "mnemonic": "RES",
+      "operands": "6, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x11": {
+      "opcode": "0x11",
+      "mnemonic": "RL",
+      "operands": "C",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBD": {
+      "opcode": "0xBD",
+      "mnemonic": "RES",
+      "operands": "7, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xC7": {
+      "opcode": "0xC7",
+      "mnemonic": "SET",
+      "operands": "0, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x90": {
+      "opcode": "0x90",
+      "mnemonic": "RES",
+      "operands": "2, B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7C": {
+      "opcode": "0x7C",
+      "mnemonic": "BIT",
+      "operands": "7, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6D": {
+      "opcode": "0x6D",
+      "mnemonic": "BIT",
+      "operands": "5, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x03": {
+      "opcode": "0x03",
+      "mnemonic": "RLC",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x38": {
+      "opcode": "0x38",
+      "mnemonic": "SRL",
+      "operands": "B",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x0F": {
+      "opcode": "0x0F",
+      "mnemonic": "RRC",
+      "operands": "A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xBC": {
+      "opcode": "0xBC",
+      "mnemonic": "RES",
+      "operands": "7, H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x6F": {
+      "opcode": "0x6F",
+      "mnemonic": "BIT",
+      "operands": "5, A",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x13": {
+      "opcode": "0x13",
+      "mnemonic": "RL",
+      "operands": "E",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0xF5": {
+      "opcode": "0xF5",
+      "mnemonic": "SET",
+      "operands": "6, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x34": {
+      "opcode": "0x34",
+      "mnemonic": "SWAP",
+      "operands": "H",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x9D": {
+      "opcode": "0x9D",
+      "mnemonic": "RES",
+      "operands": "3, L",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x7A": {
+      "opcode": "0x7A",
+      "mnemonic": "BIT",
+      "operands": "7, D",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    },
+    "0x5E": {
+      "opcode": "0x5E",
+      "mnemonic": "BIT",
+      "operands": "3, (HL)",
+      "all_passed": true,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "test_results": [],
+      "basic_execution_success": true,
+      "basic_execution_error": null
+    }
+  },
+  "summary": {
+    "unprefixed_total": 256,
+    "unprefixed_success": 242,
+    "unprefixed_failed": 0,
+    "unprefixed_skipped": 14,
+    "unprefixed_tests_total": 45,
+    "unprefixed_tests_passed": 45,
+    "cb_total": 256,
+    "cb_success": 256,
+    "cb_failed": 0,
+    "cb_skipped": 0,
+    "cb_tests_total": 0,
+    "cb_tests_passed": 0
+  }
+}
