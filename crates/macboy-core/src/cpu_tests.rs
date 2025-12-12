@@ -346,9 +346,9 @@ fn test_sub_a_r() {
     // SUB - Half borrow
     let mut cpu = setup_cpu();
     cpu.registers.a = 0x10;
-    cpu.registers.e = 0x01;
+    cpu.registers.e = 0x05;
     cpu.call(Opcode::SubE as u8);
-    assert_eq!(cpu.registers.a, 0x0F);
+    assert_eq!(cpu.registers.a, 0x0B);
     assert!(cpu.registers.get_half_carry()); // Half borrow
 }
 

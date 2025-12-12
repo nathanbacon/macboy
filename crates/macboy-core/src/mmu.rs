@@ -7,6 +7,7 @@ pub struct MMU<'a> {
     vram: &'a mut VRAM,
     mbc: Box<dyn MBC>,
     working_memory: Box<[u8; 0x2000]>,
+    internal_memory: Box<[u8; 0x7F]>,
     oam: Box<[Sprite; 40]>,
     interrupts: Interrupts,
 }
@@ -19,6 +20,7 @@ impl<'a> MMU<'a> {
             vram,
             mbc,
             working_memory: Box::new([0u8; 0x2000]),
+            internal_memory: Box::new([0u8; 0x7F]),
             oam: sprites,
             interrupts: Interrupts::new(),
         }
@@ -54,7 +56,7 @@ impl<'a> MMU<'a> {
             }
             0xFF00..=0xFF7F => self.read_register(address),
             0xFF80..=0xFFFE => {
-                panic!("unimplemented");
+                self.internal_memory[address - 0xFF80]
             }
             0xFFFF => self.interrupts.get(),
             _ => panic!("unimplemented address space"),
@@ -86,7 +88,7 @@ impl<'a> MMU<'a> {
                 self.write_register(address, value);
             }
             0xFF80..=0xFFFE => {
-                panic!("unimplemented");
+                self.internal_memory[address - 0xFF80] = value;
             }
             0xFFFF => {
                 self.interrupts.set(value);

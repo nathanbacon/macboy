@@ -794,7 +794,6 @@ fn test_inc_rr_all_pairs() {
 }
 
 #[test]
-#[ignore] // Temporarily disabled - 16-bit DEC opcodes may not be implemented yet
 fn test_dec_rr_all_pairs() {
     let opcodes = [0x0B, 0x1B, 0x2B, 0x3B]; // DEC BC, DEC DE, DEC HL, DEC SP
 
@@ -1905,7 +1904,6 @@ fn test_immediate_arithmetic_instructions() {
 }
 
 #[test]
-#[ignore] // HRAM (0xFF80-0xFFFE) is unimplemented in MMU
 fn test_io_operations() {
     // LDH (n),A (0xE0) - Load A into high memory
     let mut cpu = setup_cpu();
@@ -2421,8 +2419,6 @@ fn test_16bit_arithmetic() {
 }
 
 #[test]
-#[ignore] // EMULATOR BUG: DEC rr instructions use wrong register pair (always uses BC)
-          // See cpu.rs DEC macro - it increments BC instead of the specified register pair
 fn test_16bit_increment_decrement() {
     // INC BC (0x03)
     let mut cpu = setup_cpu();

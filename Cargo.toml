@@ -3,7 +3,8 @@ resolver = "2"
 members = [
     "crates/macboy-core",
     "crates/macboy-wasm", 
-    "crates/macboy-cli"
+    "crates/macboy-cli",
+    "crates/opcode-runner"
 ]
 
 [workspace.dependencies]

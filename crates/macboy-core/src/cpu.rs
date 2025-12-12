@@ -762,7 +762,7 @@ impl<'a> CPU<'a> {
         macro_rules! I {
             (NOP) => {{
                 fn eval(_cpu: &mut CPU) {
-                    println!("NOP");
+                    // NOP does nothing
                 }
                 eval
             }};
@@ -1345,8 +1345,8 @@ impl<'a> CPU<'a> {
                     let (_, half_carry) = (0x0F & dest).overflowing_sub(0x0F & src);
 
                     cpu.registers.negative(true);
-                    cpu.registers.half_carry(!half_carry);
-                    cpu.registers.carry(!carry);
+                    cpu.registers.half_carry(half_carry);
+                    cpu.registers.carry(carry);
                     cpu.registers.zero(res == 0);
                 }
                 eval
@@ -1359,8 +1359,8 @@ impl<'a> CPU<'a> {
                     let (_, half_carry) = (0x0F & dest).overflowing_sub(0x0F & src);
 
                     cpu.registers.negative(true);
-                    cpu.registers.half_carry(!half_carry);
-                    cpu.registers.carry(!carry);
+                    cpu.registers.half_carry(half_carry);
+                    cpu.registers.carry(carry);
                     let res = res as u8;
                     cpu.registers.zero(res == 0);
                 }
@@ -1375,8 +1375,8 @@ impl<'a> CPU<'a> {
                     let (_, half_carry) = (0x0F & dest).overflowing_sub(0x0F & src);
 
                     cpu.registers.negative(true);
-                    cpu.registers.half_carry(!half_carry);
-                    cpu.registers.carry(!carry);
+                    cpu.registers.half_carry(half_carry);
+                    cpu.registers.carry(carry);
                     cpu.registers.zero(res == 0);
                 }
                 eval
@@ -1391,9 +1391,9 @@ impl<'a> CPU<'a> {
             }};
             (DEC [$src_hi:ident $src_lo:ident]) => {{
                 fn eval(cpu: &mut CPU) {
-                    let res = wide!(cpu.registers, b, c);
+                    let res = wide!(cpu.registers, $src_hi, $src_lo);
                     let (res, _) = res.overflowing_sub(1);
-                    wide!(cpu.registers, b, c, res, cpu);
+                    wide!(cpu.registers, $src_hi, $src_lo, res, cpu);
                 }
                 eval
             }};
