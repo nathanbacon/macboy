@@ -136,21 +136,181 @@ impl<'a> MMU<'a> {
     }
 
     fn dma(&mut self, value: u8) {
-        // a lazy OAM, this is done instantaneously in terms of machine ticks
+        // a lazy OAM DMA - this is done instantaneously in terms of machine ticks
         // a proper implementation will be performed asynchronously with regular code
+        // DMA copies 160 bytes (40 sprites × 4 bytes each) from source to OAM
         let start_address = (value as u16) << 8;
-        for i in (0..40).step_by(4) {
-            let sprite_address = start_address + i;
+        for sprite_index in 0..40 {
+            let sprite_address = start_address + (sprite_index as u16 * 4);
             let y_pos = self.read(sprite_address);
             let x_pos = self.read(sprite_address + 1);
             let tile_number = self.read(sprite_address + 2);
             let flags = self.read(sprite_address + 3);
-            let i = i as usize;
-            let sprite = &mut self.oam[i];
+            let sprite = &mut self.oam[sprite_index];
             sprite.y = y_pos;
             sprite.x = x_pos;
             sprite.tile_number = tile_number;
-            sprite.write_flags(flags);
+            sprite.flags = crate::sprite::SpriteFlags::from_byte(flags);
         }
+    }
+
+    /// Get a reference to a sprite in OAM (for testing/debugging)
+    #[cfg(test)]
+    pub fn get_sprite(&self, index: usize) -> &Sprite {
+        &self.oam[index]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::gpu::VRAM;
+
+    fn setup_mmu() -> MMU<'static> {
+        let vram = Box::leak(Box::new(VRAM::new()));
+        MMU::new_with_mbc3(vram)
+    }
+
+    #[test]
+    fn test_dma_transfers_sprite_data() {
+        let mut mmu = setup_mmu();
+        
+        // Write sprite data to working RAM at 0xC000
+        // Sprite 0: Y=16, X=32, Tile=0x10, Flags=0x00
+        mmu.write(0xC000, 16);   // Y
+        mmu.write(0xC001, 32);   // X
+        mmu.write(0xC002, 0x10); // Tile number
+        mmu.write(0xC003, 0x00); // Flags (no flags set)
+        
+        // Sprite 1: Y=24, X=48, Tile=0x20, Flags=0x80 (priority)
+        mmu.write(0xC004, 24);
+        mmu.write(0xC005, 48);
+        mmu.write(0xC006, 0x20);
+        mmu.write(0xC007, 0x80); // Priority flag set
+        
+        // Sprite 2: Y=32, X=64, Tile=0x30, Flags=0x60 (y_flip + x_flip)
+        mmu.write(0xC008, 32);
+        mmu.write(0xC009, 64);
+        mmu.write(0xC00A, 0x30);
+        mmu.write(0xC00B, 0x60); // Y flip and X flip
+        
+        // Trigger DMA from 0xC000 (write 0xC0 to 0xFF46)
+        mmu.write(0xFF46, 0xC0);
+        
+        // Verify sprite 0
+        let sprite0 = mmu.get_sprite(0);
+        assert_eq!(sprite0.y, 16);
+        assert_eq!(sprite0.x, 32);
+        assert_eq!(sprite0.tile_number, 0x10);
+        assert_eq!(sprite0.flags.priority, false);
+        assert_eq!(sprite0.flags.y_flip, false);
+        assert_eq!(sprite0.flags.x_flip, false);
+        
+        // Verify sprite 1
+        let sprite1 = mmu.get_sprite(1);
+        assert_eq!(sprite1.y, 24);
+        assert_eq!(sprite1.x, 48);
+        assert_eq!(sprite1.tile_number, 0x20);
+        assert_eq!(sprite1.flags.priority, true);
+        
+        // Verify sprite 2
+        let sprite2 = mmu.get_sprite(2);
+        assert_eq!(sprite2.y, 32);
+        assert_eq!(sprite2.x, 64);
+        assert_eq!(sprite2.tile_number, 0x30);
+        assert_eq!(sprite2.flags.y_flip, true);
+        assert_eq!(sprite2.flags.x_flip, true);
+    }
+
+    #[test]
+    fn test_dma_transfers_all_40_sprites() {
+        let mut mmu = setup_mmu();
+        
+        // Write unique data for all 40 sprites to working RAM
+        for i in 0..40u8 {
+            let base = 0xC000 + (i as u16 * 4);
+            mmu.write(base, i);           // Y = sprite index
+            mmu.write(base + 1, i + 100); // X = sprite index + 100
+            mmu.write(base + 2, i + 50);  // Tile = sprite index + 50
+            mmu.write(base + 3, 0x00);    // No flags
+        }
+        
+        // Trigger DMA
+        mmu.write(0xFF46, 0xC0);
+        
+        // Verify all 40 sprites were transferred
+        for i in 0..40usize {
+            let sprite = mmu.get_sprite(i);
+            assert_eq!(sprite.y, i as u8, "Sprite {} Y mismatch", i);
+            assert_eq!(sprite.x, (i + 100) as u8, "Sprite {} X mismatch", i);
+            assert_eq!(sprite.tile_number, (i + 50) as u8, "Sprite {} tile mismatch", i);
+        }
+    }
+
+    #[test]
+    fn test_dma_sprite_flags_parsing() {
+        let mut mmu = setup_mmu();
+        
+        // Test all flag combinations
+        // Sprite 0: All flags clear
+        mmu.write(0xC000, 0);
+        mmu.write(0xC001, 0);
+        mmu.write(0xC002, 0);
+        mmu.write(0xC003, 0x00);
+        
+        // Sprite 1: Priority only (bit 7)
+        mmu.write(0xC004, 0);
+        mmu.write(0xC005, 0);
+        mmu.write(0xC006, 0);
+        mmu.write(0xC007, 0x80);
+        
+        // Sprite 2: Y flip only (bit 6)
+        mmu.write(0xC008, 0);
+        mmu.write(0xC009, 0);
+        mmu.write(0xC00A, 0);
+        mmu.write(0xC00B, 0x40);
+        
+        // Sprite 3: X flip only (bit 5)
+        mmu.write(0xC00C, 0);
+        mmu.write(0xC00D, 0);
+        mmu.write(0xC00E, 0);
+        mmu.write(0xC00F, 0x20);
+        
+        // Sprite 4: Palette 1 (bit 4)
+        mmu.write(0xC010, 0);
+        mmu.write(0xC011, 0);
+        mmu.write(0xC012, 0);
+        mmu.write(0xC013, 0x10);
+        
+        // Sprite 5: All flags set
+        mmu.write(0xC014, 0);
+        mmu.write(0xC015, 0);
+        mmu.write(0xC016, 0);
+        mmu.write(0xC017, 0xF0);
+        
+        // Trigger DMA
+        mmu.write(0xFF46, 0xC0);
+        
+        // Verify flags
+        let s0 = mmu.get_sprite(0);
+        assert!(!s0.flags.priority && !s0.flags.y_flip && !s0.flags.x_flip && s0.flags.palette == 0);
+        
+        let s1 = mmu.get_sprite(1);
+        assert!(s1.flags.priority);
+        assert!(!s1.flags.y_flip);
+        
+        let s2 = mmu.get_sprite(2);
+        assert!(s2.flags.y_flip);
+        assert!(!s2.flags.x_flip);
+        
+        let s3 = mmu.get_sprite(3);
+        assert!(s3.flags.x_flip);
+        assert!(!s3.flags.y_flip);
+        
+        let s4 = mmu.get_sprite(4);
+        assert_eq!(s4.flags.palette, 1);
+        
+        let s5 = mmu.get_sprite(5);
+        assert!(s5.flags.priority && s5.flags.y_flip && s5.flags.x_flip && s5.flags.palette == 1);
     }
 }
