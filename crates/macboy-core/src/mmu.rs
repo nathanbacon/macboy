@@ -3,6 +3,39 @@ use crate::gpu::VRAM;
 use crate::interrupts::Interrupts;
 use crate::sprite::Sprite;
 
+/// Hardware registers in the 0xFF00-0xFF7F range
+pub struct HardwareRegisters {
+    pub p1: u8,      // 0xFF00 - Joypad
+    pub sb: u8,      // 0xFF01 - Serial transfer data
+    pub sc: u8,      // 0xFF02 - Serial transfer control
+    pub div: u8,     // 0xFF04 - Divider register
+    pub tima: u8,    // 0xFF05 - Timer counter
+    pub tma: u8,     // 0xFF06 - Timer modulo
+    pub tac: u8,     // 0xFF07 - Timer control
+    pub key1: u8,    // 0xFF4D - Speed switch (GBC)
+    pub vbk: u8,     // 0xFF4F - VRAM bank (GBC)
+    pub rp: u8,      // 0xFF56 - Infrared port (GBC)
+    pub svbk: u8,    // 0xFF70 - WRAM bank (GBC)
+}
+
+impl HardwareRegisters {
+    pub fn new() -> Self {
+        HardwareRegisters {
+            p1: 0,
+            sb: 0,
+            sc: 0,
+            div: 0,
+            tima: 0,
+            tma: 0,
+            tac: 0,
+            key1: 0,
+            vbk: 0,
+            rp: 0,
+            svbk: 0,
+        }
+    }
+}
+
 pub struct MMU {
     pub vram: VRAM,
     mbc: Box<dyn MBC>,
@@ -10,6 +43,7 @@ pub struct MMU {
     internal_memory: Box<[u8; 0x7F]>,
     oam: Box<[Sprite; 40]>,
     interrupts: Interrupts,
+    registers: HardwareRegisters,
 }
 
 impl MMU {
@@ -23,6 +57,7 @@ impl MMU {
             internal_memory: Box::new([0u8; 0x7F]),
             oam: sprites,
             interrupts: Interrupts::new(),
+            registers: HardwareRegisters::new(),
         }
     }
 
@@ -99,38 +134,38 @@ impl MMU {
 
     fn write_register(&mut self, address: usize, value: u8) {
         match address {
-            0xFF00 => {} // TODO: P1
-            0xFF01 => {} // TODO: SB
-            0xFF02 => {} // TODO: SC
-            0xFF04 => {} // TODO: DIV
-            0xFF05 => {} // TODO: TIMA
-            0xFF06 => {} // TODO: TMA
-            0xFF07 => {} // TODO: TAC
-            0xFF4D => {} // TODO: KEY1
+            0xFF00 => self.registers.p1 = value,
+            0xFF01 => self.registers.sb = value,
+            0xFF02 => self.registers.sc = value,
+            0xFF04 => self.registers.div = value,
+            0xFF05 => self.registers.tima = value,
+            0xFF06 => self.registers.tma = value,
+            0xFF07 => self.registers.tac = value,
+            0xFF4D => self.registers.key1 = value,
             0xFF46 => {
                 // DMA
                 self.dma(value);
             }
-            0xFF4F => {} // TODO: VBK
-            0xFF56 => {} // TODO: RP
-            0xFF70 => {} // TODO: SVBK
+            0xFF4F => self.registers.vbk = value,
+            0xFF56 => self.registers.rp = value,
+            0xFF70 => self.registers.svbk = value,
             _ => panic!("unimplemented!"),
         }
     }
 
     fn read_register(&self, address: usize) -> u8 {
         match address {
-            0xFF00 => 0u8, // TODO: P1
-            0xFF01 => 0u8, // TODO: SB
-            0xFF02 => 0u8, // TODO: SC
-            0xFF04 => 0u8, // TODO: DIV
-            0xFF05 => 0u8, // TODO: TIMA
-            0xFF06 => 0u8, // TODO: TMA
-            0xFF07 => 0u8, // TODO: TAC
-            0xFF4D => 0u8, // TODO: KEY1
-            0xFF56 => 0u8, // TODO: RP
-            0xFF4F => 0u8, // TODO: VBK
-            0xFF70 => 0u8, // TODO: SVBK
+            0xFF00 => self.registers.p1,
+            0xFF01 => self.registers.sb,
+            0xFF02 => self.registers.sc,
+            0xFF04 => self.registers.div,
+            0xFF05 => self.registers.tima,
+            0xFF06 => self.registers.tma,
+            0xFF07 => self.registers.tac,
+            0xFF4D => self.registers.key1,
+            0xFF56 => self.registers.rp,
+            0xFF4F => self.registers.vbk,
+            0xFF70 => self.registers.svbk,
             _ => panic!("unimplemented!"),
         }
     }
