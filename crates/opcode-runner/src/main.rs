@@ -250,9 +250,8 @@ pub struct ReportSummary {
 }
 
 /// Create a fresh CPU for testing
-fn setup_cpu() -> CPU<'static> {
-    let gpu = Box::leak(Box::new(VRAM::new()));
-    let mmu = Box::leak(Box::new(MMU::new_with_mbc3(gpu)));
+fn setup_cpu() -> CPU {
+    let mmu = MMU::new_with_mbc3();
     CPU::new(mmu)
 }
 

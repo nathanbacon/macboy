@@ -1,21 +1,19 @@
 use crate::{
-    cartridge::MBC,
     cpu::{Interrupt, CPU},
-    gpu::{GpuEvent, VRAM},
+    gpu::GpuEvent,
     utility::ui_state::UIState,
 };
 
-pub struct Gameboy<'a> {
-    cpu: CPU<'a>,
-    gpu: VRAM,
+pub struct Gameboy {
+    cpu: CPU,
     ui_state: UIState,
     ui_changed: bool,
 }
 
-impl<'a> Gameboy<'a> {
+impl Gameboy {
     pub fn go(&mut self, ui_state: Option<UIState>) -> u64 {
         let ticks = self.cpu.exec_next_instruction();
-        let gpu_event = self.gpu.go(ticks);
+        let gpu_event = self.cpu.mmu.vram.go(ticks);
 
         match gpu_event {
             GpuEvent::LCD => {

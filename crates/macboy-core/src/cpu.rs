@@ -13,9 +13,9 @@ pub enum Interrupt {
     Joypad = 0x60isize,
 }
 
-pub struct CPU<'a> {
+pub struct CPU {
     pub registers: Registers,
-    pub mmu: &'a mut MMU<'a>,
+    pub mmu: MMU,
     table: [fn(&mut CPU); 256],
     extended_table: [fn(&mut CPU); 256],
     interrupt_enabled: bool,
@@ -35,12 +35,12 @@ macro_rules! wide {
     };
 }
 
-impl<'a> CPU<'a> {
+impl CPU {
     pub fn toggle_interrupts(&mut self, enabled: bool) {
         self.interrupt_enabled = enabled;
     }
 
-    pub fn new(mmu: &'a mut MMU<'a>) -> CPU<'a> {
+    pub fn new(mmu: MMU) -> CPU {
         CPU {
             registers: Registers::new(),
             mmu,
@@ -1957,8 +1957,7 @@ mod tests {
 
     #[test]
     fn test_ld_bc_word() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
 
@@ -1967,7 +1966,7 @@ mod tests {
                 pc: 0xA000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x01);
@@ -1978,8 +1977,7 @@ mod tests {
 
     #[test]
     fn test_ld_b_u8() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0x69);
 
         let mut cpu = CPU {
@@ -1987,7 +1985,7 @@ mod tests {
                 pc: 0xA000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x06);
@@ -1998,15 +1996,14 @@ mod tests {
 
     #[test]
     fn test_daa() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x11,
                 b: 0x19,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x80);
@@ -2020,15 +2017,14 @@ mod tests {
 
     #[test]
     fn test_daa_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x01,
                 b: 0x99,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x80);
@@ -2043,15 +2039,14 @@ mod tests {
 
     #[test]
     fn test_ld_b_c() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0x42,
                 c: 0x69,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x41);
@@ -2062,8 +2057,7 @@ mod tests {
 
     #[test]
     fn test_ld_mem_bc_a() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0x0000, 0x34);
         mmu.write(0x0001, 0xA2);
 
@@ -2075,7 +2069,7 @@ mod tests {
                 c: 0x34,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x02);
@@ -2086,8 +2080,7 @@ mod tests {
 
     #[test]
     fn test_word_reg_inc() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
@@ -2095,7 +2088,7 @@ mod tests {
                 c: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x03);
@@ -2106,15 +2099,14 @@ mod tests {
 
     #[test]
     fn test_inc_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0x68,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x04);
@@ -2127,15 +2119,14 @@ mod tests {
 
     #[test]
     fn test_inc_b_overflowing() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x04);
@@ -2148,15 +2139,14 @@ mod tests {
 
     #[test]
     fn test_inc_b_half_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0x0F,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x04);
@@ -2170,8 +2160,7 @@ mod tests {
 
     #[test]
     fn test_inc_mem_hl() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA234, 0x69 - 1);
         let mut cpu = CPU {
             registers: Registers {
@@ -2180,7 +2169,7 @@ mod tests {
                 f: 0xF0,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x34);
@@ -2194,15 +2183,14 @@ mod tests {
 
     #[test]
     fn test_dec_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x0000,
                 b: 0x6A,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x05);
@@ -2213,14 +2201,13 @@ mod tests {
 
     #[test]
     fn test_rlca() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b11000000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x07);
@@ -2235,15 +2222,14 @@ mod tests {
 
     #[test]
     fn test_rla() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b11000000,
                 f: 0,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x17);
@@ -2259,8 +2245,7 @@ mod tests {
 
     #[test]
     fn test_rla_with_incoming_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             a: 0b11000000,
             ..Registers::new()
@@ -2270,7 +2255,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x17);
@@ -2286,8 +2271,7 @@ mod tests {
 
     #[test]
     fn test_rla_without_outgoing_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             a: 0b01000000,
             ..Registers::new()
@@ -2297,7 +2281,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x17);
@@ -2313,14 +2297,13 @@ mod tests {
 
     #[test]
     fn test_rra() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10000001,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x1F);
@@ -2336,8 +2319,7 @@ mod tests {
 
     #[test]
     fn test_rrca() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             a: 0b00010001,
             ..Registers::new()
@@ -2345,7 +2327,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x0F);
@@ -2361,8 +2343,7 @@ mod tests {
 
     #[test]
     fn test_ld_u16_sp() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0x69);
         mmu.write(0xA001, 0xA0);
         let mut cpu = CPU {
@@ -2372,7 +2353,7 @@ mod tests {
                 p: 0xEF,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x08);
@@ -2384,8 +2365,7 @@ mod tests {
 
     #[test]
     fn test_add_hl_bc() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x00,
@@ -2395,7 +2375,7 @@ mod tests {
                 c: 0xEF,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x09);
@@ -2411,8 +2391,7 @@ mod tests {
 
     #[test]
     fn test_ld_a_bc_() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA234, 0x69);
 
         let mut cpu = CPU {
@@ -2423,7 +2402,7 @@ mod tests {
                 c: 0x34,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x0A);
@@ -2438,8 +2417,7 @@ mod tests {
 
     #[test]
     fn test_dec_bc() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0x00,
@@ -2448,7 +2426,7 @@ mod tests {
                 c: 0x00,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x0B);
@@ -2468,15 +2446,14 @@ mod tests {
 
     #[test]
     fn test_jr_i8() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA010, 0x05);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0xA010,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x18);
@@ -2491,15 +2468,14 @@ mod tests {
 
     #[test]
     fn test_jr_i8_negative() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA010, i8::from(-5) as u8);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0xA010,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x18);
@@ -2515,8 +2491,7 @@ mod tests {
 
     #[test]
     fn test_jr_nz_i8_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA010, 0x05);
         let mut registers = Registers {
             pc: 0xA010,
@@ -2526,7 +2501,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x20);
@@ -2541,8 +2516,7 @@ mod tests {
 
     #[test]
     fn test_jr_nz_i8_not_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA010, 0x05);
         let mut registers = Registers {
             pc: 0xA010,
@@ -2552,7 +2526,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x20);
@@ -2567,8 +2541,7 @@ mod tests {
 
     #[test]
     fn test_jr_nz_i8_not_zero_subtraction() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA010, -5i8 as u8);
         let mut registers = Registers {
             pc: 0xA010,
@@ -2578,7 +2551,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x20);
@@ -2595,8 +2568,7 @@ mod tests {
 
     #[test]
     fn test_jr_z_i8_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA010, 0x05);
         let mut registers = Registers {
             pc: 0xA010,
@@ -2606,7 +2578,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x28);
@@ -2621,8 +2593,7 @@ mod tests {
 
     #[test]
     fn test_jr_z_i8_zero_subtraction() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA010, -5i8 as u8);
         let mut registers = Registers {
             pc: 0xA010,
@@ -2632,7 +2603,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x28);
@@ -2649,8 +2620,7 @@ mod tests {
 
     #[test]
     fn test_jr_z_i8_not_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0x0010, 0x05);
         let mut registers = Registers {
             pc: 0x0010,
@@ -2660,7 +2630,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x28);
@@ -2675,14 +2645,13 @@ mod tests {
 
     #[test]
     fn test_cpl() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x2F);
@@ -2695,15 +2664,14 @@ mod tests {
 
     #[test]
     fn test_ccf() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers::new();
         registers.carry(true);
         registers.half_carry(true);
         registers.negative(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x3F);
@@ -2716,15 +2684,14 @@ mod tests {
 
     #[test]
     fn test_scf() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers::new();
         registers.carry(false);
         registers.half_carry(true);
         registers.negative(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x37);
@@ -2737,15 +2704,14 @@ mod tests {
 
     #[test]
     fn test_add_a_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x13,
                 b: 0x56,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x80);
@@ -2757,15 +2723,14 @@ mod tests {
 
     #[test]
     fn test_add_a_b_half_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x08,
                 b: 0x08,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x80);
@@ -2779,15 +2744,14 @@ mod tests {
 
     #[test]
     fn test_add_a_b_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x80,
                 b: 0x80,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x80);
@@ -2801,8 +2765,7 @@ mod tests {
 
     #[test]
     fn test_add_a_hl() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA234, 0x13);
 
         let mut cpu = CPU {
@@ -2812,7 +2775,7 @@ mod tests {
                 l: 0x34,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x86);
@@ -2823,15 +2786,14 @@ mod tests {
 
     #[test]
     fn test_add_a_l_flags() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10001001,
                 l: 0b10001001,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x85);
@@ -2844,15 +2806,14 @@ mod tests {
 
     #[test]
     fn test_add_a_l_flags_off() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000001,
                 l: 0b00000001,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x85);
@@ -2865,8 +2826,7 @@ mod tests {
 
     #[test]
     fn test_adc_a_b_with_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             a: 0b00001001,
             b: 0b10001001,
@@ -2877,7 +2837,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x88);
@@ -2894,15 +2854,14 @@ mod tests {
 
     #[test]
     fn test_sub_a_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0x69,
                 b: 0x33,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x90);
@@ -2913,15 +2872,14 @@ mod tests {
 
     #[test]
     fn test_cp_a_b_half_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00010000,
                 b: 1,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xB8);
@@ -2933,15 +2891,14 @@ mod tests {
 
     #[test]
     fn test_sub_a_b_half_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00010000,
                 b: 1,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x90);
@@ -2954,15 +2911,14 @@ mod tests {
 
     #[test]
     fn test_sub_a_b_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000000,
                 b: 0b00010000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x90);
@@ -2974,15 +2930,14 @@ mod tests {
 
     #[test]
     fn test_sub_a_b_both_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000000,
                 b: 0b00001000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x90);
@@ -2994,15 +2949,14 @@ mod tests {
 
     #[test]
     fn test_cp_a_b_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b00000000,
                 b: 0b00010000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xB8);
@@ -3014,8 +2968,7 @@ mod tests {
 
     #[test]
     fn test_sbc_a_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             a: 0x69,
             b: 0x33,
@@ -3026,7 +2979,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x98);
@@ -3037,8 +2990,7 @@ mod tests {
 
     #[test]
     fn test_sbc_a_b_no_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             a: 0x69,
             b: 0x33,
@@ -3049,7 +3001,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0x98);
@@ -3060,15 +3012,14 @@ mod tests {
 
     #[test]
     fn test_and_a_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 b: 0b00001111,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xA0);
@@ -3081,15 +3032,14 @@ mod tests {
 
     #[test]
     fn test_or_a_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 b: 0b00001111,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xB0);
@@ -3102,15 +3052,14 @@ mod tests {
 
     #[test]
     fn test_xor_a_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 b: 0b01011111,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xA8);
@@ -3124,14 +3073,13 @@ mod tests {
 
     #[test]
     fn test_xor_a_a() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 a: 0b10101010,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xAF);
@@ -3145,8 +3093,7 @@ mod tests {
 
     #[test]
     fn test_ret() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3157,7 +3104,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC9);
@@ -3170,8 +3117,7 @@ mod tests {
 
     #[test]
     fn test_ret_nz() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3184,7 +3130,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC0);
@@ -3197,8 +3143,7 @@ mod tests {
 
     #[test]
     fn test_ret_nz_while_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3212,7 +3157,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC0);
@@ -3225,8 +3170,7 @@ mod tests {
 
     #[test]
     fn test_pop_bc() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3237,7 +3181,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC1);
@@ -3251,8 +3195,7 @@ mod tests {
 
     #[test]
     fn test_push_bc() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let registers = Registers {
             s: 0xA0,
             p: 0x02,
@@ -3263,7 +3206,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC5);
@@ -3279,8 +3222,7 @@ mod tests {
 
     #[test]
     fn test_jp_u16() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3290,7 +3232,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC3);
@@ -3302,8 +3244,7 @@ mod tests {
 
     #[test]
     fn test_jp_nz_u16() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3316,7 +3257,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC2);
@@ -3328,8 +3269,7 @@ mod tests {
 
     #[test]
     fn test_jp_nz_u16_while_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let mut registers = Registers {
@@ -3342,7 +3282,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xC2);
@@ -3354,8 +3294,7 @@ mod tests {
 
     #[test]
     fn test_rst_18h() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let registers = Registers {
             pc: 0xBEEF,
             s: 0xA0,
@@ -3365,7 +3304,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xDF);
@@ -3384,8 +3323,7 @@ mod tests {
 
     #[test]
     fn test_call() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0xEF);
         mmu.write(0xA001, 0xBE);
         let registers = Registers {
@@ -3397,7 +3335,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCD);
@@ -3416,8 +3354,7 @@ mod tests {
 
     #[test]
     fn test_add_sp_i8() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0x11);
 
         let registers = Registers {
@@ -3429,7 +3366,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xE8);
@@ -3441,8 +3378,7 @@ mod tests {
 
     #[test]
     fn test_add_sp_i8_sub() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, (-0x11 as i8) as u8);
 
         let registers = Registers {
@@ -3454,7 +3390,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xE8);
@@ -3467,8 +3403,7 @@ mod tests {
 
     #[test]
     fn test_ld_hl_sp_i8() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0x11);
 
         let registers = Registers {
@@ -3480,7 +3415,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xF8);
@@ -3497,8 +3432,7 @@ mod tests {
 
     #[test]
     fn test_ld_a_mem_u16() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0x22);
         mmu.write(0xA001, 0xA1);
         mmu.write(0xA122, 0x69);
@@ -3510,7 +3444,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xFA);
@@ -3527,8 +3461,7 @@ mod tests {
 
     #[test]
     fn test_ld_mem_u16_a() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA000, 0x22);
         mmu.write(0xA001, 0xA1);
         mmu.write(0xA122, 0x33);
@@ -3541,7 +3474,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xEA);
@@ -3558,14 +3491,13 @@ mod tests {
 
     #[test]
     fn test_rlc_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b11000000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3584,14 +3516,13 @@ mod tests {
 
     #[test]
     fn test_rlc_b_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b00000000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3611,14 +3542,13 @@ mod tests {
 
     #[test]
     fn test_rlc_b_no_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b00000100,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3638,14 +3568,13 @@ mod tests {
 
     #[test]
     fn test_rrc_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b10000001,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3664,8 +3593,7 @@ mod tests {
 
     #[test]
     fn test_rl_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b10000010,
             ..Registers::new()
@@ -3675,7 +3603,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3694,8 +3622,7 @@ mod tests {
 
     #[test]
     fn test_rl_b_no_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b10000010,
             ..Registers::new()
@@ -3705,7 +3632,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3724,8 +3651,7 @@ mod tests {
 
     #[test]
     fn test_rr_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b10000011,
             ..Registers::new()
@@ -3735,7 +3661,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3754,8 +3680,7 @@ mod tests {
 
     #[test]
     fn test_rr_b_no_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
 
         let mut registers = Registers {
             b: 0b10000010,
@@ -3766,7 +3691,7 @@ mod tests {
 
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3785,8 +3710,7 @@ mod tests {
 
     #[test]
     fn test_sla_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b11000001,
             ..Registers::new()
@@ -3795,7 +3719,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3812,8 +3736,7 @@ mod tests {
 
     #[test]
     fn test_sla_b_no_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b01000001,
             ..Registers::new()
@@ -3822,7 +3745,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3839,8 +3762,7 @@ mod tests {
 
     #[test]
     fn test_sra_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b11000011,
             ..Registers::new()
@@ -3849,7 +3771,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3866,8 +3788,7 @@ mod tests {
 
     #[test]
     fn test_srl_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b11000011,
             ..Registers::new()
@@ -3876,7 +3797,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3895,8 +3816,7 @@ mod tests {
 
     #[test]
     fn test_srl_b_no_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b11000010,
             ..Registers::new()
@@ -3905,7 +3825,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3924,8 +3844,7 @@ mod tests {
 
     #[test]
     fn test_srl_b_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b00000001,
             ..Registers::new()
@@ -3934,7 +3853,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3953,8 +3872,7 @@ mod tests {
 
     #[test]
     fn test_sra_b_no_carry() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut registers = Registers {
             b: 0b01000010,
             ..Registers::new()
@@ -3963,7 +3881,7 @@ mod tests {
         registers.carry(true);
         let mut cpu = CPU {
             registers,
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -3980,14 +3898,13 @@ mod tests {
 
     #[test]
     fn test_swap_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b11101000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4003,14 +3920,13 @@ mod tests {
 
     #[test]
     fn test_swap_b_zero() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4026,14 +3942,13 @@ mod tests {
 
     #[test]
     fn test_bit_0_b_hi() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b10000001,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4047,14 +3962,13 @@ mod tests {
 
     #[test]
     fn test_bit_0_b_lo() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b10000000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4068,14 +3982,13 @@ mod tests {
 
     #[test]
     fn test_bit_4_b_hi() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b00010000,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4089,14 +4002,13 @@ mod tests {
 
     #[test]
     fn test_bit_4_b_lo() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0b11101111,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4110,14 +4022,13 @@ mod tests {
 
     #[test]
     fn test_res_0_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4129,14 +4040,13 @@ mod tests {
 
     #[test]
     fn test_res_4_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0xFF,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4148,8 +4058,7 @@ mod tests {
 
     #[test]
     fn test_res_4_hl() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA234, 0xFF);
         let mut cpu = CPU {
             registers: Registers {
@@ -4157,7 +4066,7 @@ mod tests {
                 l: 0x34,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4170,14 +4079,13 @@ mod tests {
 
     #[test]
     fn test_set_0_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0x00,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4189,14 +4097,13 @@ mod tests {
 
     #[test]
     fn test_set_4_b() {
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new_with_mbc3(&mut gpu);
+        let mut mmu = MMU::new_with_mbc3();
         let mut cpu = CPU {
             registers: Registers {
                 b: 0x00,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);
@@ -4208,11 +4115,10 @@ mod tests {
 
     #[test]
     fn test_set_4_hl() {
-        let mut gpu = VRAM::new();
         let rom_banks = Box::new([(); 0x80].map(|_| Box::new([0u8; 0x4000])));
         let mbc3 = MBC3::new(rom_banks);
-        let mut gpu = VRAM::new();
-        let mut mmu = MMU::new(&mut gpu, Box::new(mbc3));
+        let vram = VRAM::new();
+        let mut mmu = MMU::new(vram, Box::new(mbc3));
         mmu.write(0xA234, 0x00);
         let mut cpu = CPU {
             registers: Registers {
@@ -4220,7 +4126,7 @@ mod tests {
                 l: 0x34,
                 ..Registers::new()
             },
-            ..CPU::new(&mut mmu)
+            ..CPU::new(mmu)
         };
 
         cpu.call(0xCB);

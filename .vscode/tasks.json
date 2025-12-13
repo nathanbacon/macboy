@@ -1,0 +1,51 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run All Tests",
+			"type": "shell",
+			"command": "cargo test",
+			"problemMatcher": [
+				"$rustc"
+			],
+			"group": {
+				"kind": "test",
+				"isDefault": true
+			}
+		},
+		{
+			"label": "Run Core Library Tests",
+			"type": "shell",
+			"command": "cargo test -p macboy-core",
+			"problemMatcher": [
+				"$rustc"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Run Tests (Verbose)",
+			"type": "shell",
+			"command": "cargo test -- --nocapture",
+			"problemMatcher": [
+				"$rustc"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Run Specific Test",
+			"type": "shell",
+			"command": "cargo test ${input:testName}",
+			"problemMatcher": [
+				"$rustc"
+			],
+			"group": "test"
+		}
+	],
+	"inputs": [
+		{
+			"id": "testName",
+			"type": "promptString",
+			"description": "Enter the test name or pattern to run"
+		}
+	]
+}

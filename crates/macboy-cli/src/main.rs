@@ -44,9 +44,9 @@ fn main() {
         .into_boxed_slice();
 
     let mbc3 = MBC3::new(rom_banks);
-    let mut gpu = VRAM::new();
-    let mut mmu = MMU::new(&mut gpu, Box::new(mbc3));
-    let cpu = CPU::new(&mut mmu);
+    let gpu = VRAM::new();
+    let mmu = MMU::new(gpu, Box::new(mbc3));
+    let cpu = CPU::new(mmu);
 
     let (tx, rx) = mpsc::channel::<UIState>();
 }

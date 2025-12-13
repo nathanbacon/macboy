@@ -15,10 +15,9 @@ use crate::{
 // Test Helpers
 // ============================================================================
 
-/// Creates a basic CPU setup for testing with leaked memory (safe in test context)
-pub fn setup_cpu() -> CPU<'static> {
-    let gpu = Box::leak(Box::new(VRAM::new()));
-    let mmu = Box::leak(Box::new(MMU::new_with_mbc3(gpu)));
+/// Creates a basic CPU setup for testing
+pub fn setup_cpu() -> CPU {
+    let mmu = MMU::new_with_mbc3();
     CPU::new(mmu)
 }
 

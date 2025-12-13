@@ -3,8 +3,8 @@ use crate::gpu::VRAM;
 use crate::interrupts::Interrupts;
 use crate::sprite::Sprite;
 
-pub struct MMU<'a> {
-    vram: &'a mut VRAM,
+pub struct MMU {
+    pub vram: VRAM,
     mbc: Box<dyn MBC>,
     working_memory: Box<[u8; 0x2000]>,
     internal_memory: Box<[u8; 0x7F]>,
@@ -12,8 +12,8 @@ pub struct MMU<'a> {
     interrupts: Interrupts,
 }
 
-impl<'a> MMU<'a> {
-    pub fn new(vram: &'a mut VRAM, mbc: Box<dyn MBC>) -> MMU<'a> {
+impl MMU {
+    pub fn new(vram: VRAM, mbc: Box<dyn MBC>) -> MMU {
         let sprites: Box<[Sprite; 40]> = Box::new([(); 40].map(|_| Sprite::new()));
 
         MMU {
@@ -26,11 +26,11 @@ impl<'a> MMU<'a> {
         }
     }
 
-    pub fn new_with_mbc3(vram: &'a mut VRAM) -> MMU<'a> {
+    pub fn new_with_mbc3() -> MMU {
         let rom_banks = Box::new([(); 0x80].map(|_| Box::new([0u8; 0x4000])));
         let mbc3 = MBC3::new(rom_banks);
 
-        MMU::new(vram, Box::new(mbc3))
+        MMU::new(VRAM::new(), Box::new(mbc3))
     }
 
     pub fn read(&self, address: u16) -> u8 {
@@ -166,9 +166,8 @@ mod tests {
     use super::*;
     use crate::gpu::VRAM;
 
-    fn setup_mmu() -> MMU<'static> {
-        let vram = Box::leak(Box::new(VRAM::new()));
-        MMU::new_with_mbc3(vram)
+    fn setup_mmu() -> MMU {
+        MMU::new_with_mbc3()
     }
 
     #[test]
