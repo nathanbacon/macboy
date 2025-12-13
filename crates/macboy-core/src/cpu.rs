@@ -16,8 +16,8 @@ pub enum Interrupt {
 pub struct CPU<'a> {
     pub registers: Registers,
     pub mmu: &'a mut MMU<'a>,
-    table: Vec<fn(&mut CPU)>,
-    extended_table: Vec<fn(&mut CPU)>,
+    table: [fn(&mut CPU); 256],
+    extended_table: [fn(&mut CPU); 256],
     interrupt_enabled: bool,
     prefix_mode: bool,
     pub ticks: u64,
@@ -103,7 +103,7 @@ impl<'a> CPU<'a> {
         self.mmu.write(address, value);
     }
 
-    pub fn build_extended_table() -> Vec<fn(&mut CPU)> {
+    pub fn build_extended_table() -> [fn(&mut CPU); 256] {
         macro_rules! I {
             (RLC $reg:ident) => {{
                 fn eval(cpu: &mut CPU) {
@@ -482,9 +482,41 @@ impl<'a> CPU<'a> {
             ]};
         }
 
-        // Build extended opcode table by concatenating row arrays
+        /// Flatten 8 rows of 8 elements into a 64-element array
+        macro_rules! flatten_64 {
+            ($r0:expr, $r1:expr, $r2:expr, $r3:expr, $r4:expr, $r5:expr, $r6:expr, $r7:expr) => {{
+                let r0 = $r0; let r1 = $r1; let r2 = $r2; let r3 = $r3;
+                let r4 = $r4; let r5 = $r5; let r6 = $r6; let r7 = $r7;
+                [
+                    r0[0], r0[1], r0[2], r0[3], r0[4], r0[5], r0[6], r0[7],
+                    r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[6], r1[7],
+                    r2[0], r2[1], r2[2], r2[3], r2[4], r2[5], r2[6], r2[7],
+                    r3[0], r3[1], r3[2], r3[3], r3[4], r3[5], r3[6], r3[7],
+                    r4[0], r4[1], r4[2], r4[3], r4[4], r4[5], r4[6], r4[7],
+                    r5[0], r5[1], r5[2], r5[3], r5[4], r5[5], r5[6], r5[7],
+                    r6[0], r6[1], r6[2], r6[3], r6[4], r6[5], r6[6], r6[7],
+                    r7[0], r7[1], r7[2], r7[3], r7[4], r7[5], r7[6], r7[7],
+                ]
+            }};
+        }
+
+        /// Combine four 64-element arrays into a 256-element array
+        macro_rules! flatten_256 {
+            ($s0:expr, $s1:expr, $s2:expr, $s3:expr) => {{
+                let s0 = $s0; let s1 = $s1; let s2 = $s2; let s3 = $s3;
+                let mut table: [fn(&mut CPU); 256] = [s0[0]; 256];
+                let mut i = 0;
+                while i < 64 { table[i] = s0[i]; i += 1; }
+                while i < 128 { table[i] = s1[i - 64]; i += 1; }
+                while i < 192 { table[i] = s2[i - 128]; i += 1; }
+                while i < 256 { table[i] = s3[i - 192]; i += 1; }
+                table
+            }};
+        }
+
+        // Build extended opcode table
         // Rows 0x00-0x3F: Rotation and shift operations
-        let rows_00_3f: Vec<fn(&mut CPU)> = [
+        let rows_00_3f: [fn(&mut CPU); 64] = flatten_64!(
             extended_reg_row!(RLC),  // 0x00-0x07
             extended_reg_row!(RRC),  // 0x08-0x0F
             extended_reg_row!(RL),   // 0x10-0x17
@@ -492,37 +524,32 @@ impl<'a> CPU<'a> {
             extended_reg_row!(SLA),  // 0x20-0x27
             extended_reg_row!(SRA),  // 0x28-0x2F
             extended_reg_row!(SWAP), // 0x30-0x37
-            extended_reg_row!(SRL),  // 0x38-0x3F
-        ].into_iter().flatten().collect();
+            extended_reg_row!(SRL)   // 0x38-0x3F
+        );
 
         // Rows 0x40-0x7F: BIT instructions (test bits 0-7)
-        let rows_40_7f: Vec<fn(&mut CPU)> = [
+        let rows_40_7f: [fn(&mut CPU); 64] = flatten_64!(
             bit_row!(0), bit_row!(1), bit_row!(2), bit_row!(3),
-            bit_row!(4), bit_row!(5), bit_row!(6), bit_row!(7),
-        ].into_iter().flatten().collect();
+            bit_row!(4), bit_row!(5), bit_row!(6), bit_row!(7)
+        );
 
         // Rows 0x80-0xBF: RES instructions (reset bits 0-7)
-        let rows_80_bf: Vec<fn(&mut CPU)> = [
+        let rows_80_bf: [fn(&mut CPU); 64] = flatten_64!(
             res_row!(0), res_row!(1), res_row!(2), res_row!(3),
-            res_row!(4), res_row!(5), res_row!(6), res_row!(7),
-        ].into_iter().flatten().collect();
+            res_row!(4), res_row!(5), res_row!(6), res_row!(7)
+        );
 
         // Rows 0xC0-0xFF: SET instructions (set bits 0-7)
-        let rows_c0_ff: Vec<fn(&mut CPU)> = [
+        let rows_c0_ff: [fn(&mut CPU); 64] = flatten_64!(
             set_row!(0), set_row!(1), set_row!(2), set_row!(3),
-            set_row!(4), set_row!(5), set_row!(6), set_row!(7),
-        ].into_iter().flatten().collect();
+            set_row!(4), set_row!(5), set_row!(6), set_row!(7)
+        );
 
-        // Combine all rows into a single vec
-        let mut table = Vec::with_capacity(256);
-        table.extend_from_slice(&rows_00_3f);
-        table.extend_from_slice(&rows_40_7f);
-        table.extend_from_slice(&rows_80_bf);
-        table.extend_from_slice(&rows_c0_ff);
-        table
+        // Combine all rows into a single fixed-size array
+        flatten_256!(rows_00_3f, rows_40_7f, rows_80_bf, rows_c0_ff)
     }
 
-    pub fn build() -> Vec<fn(&mut CPU)> {
+    pub fn build() -> [fn(&mut CPU); 256] {
         fn sub_8_flags(dest: u8, src: u8) -> (u8, bool, bool) {
             let (res, carry) = dest.overflowing_sub(src);
             let (_, half_carry) = (0x0F & dest).overflowing_sub(0x0F & src);
@@ -1673,6 +1700,38 @@ impl<'a> CPU<'a> {
             ]};
         }
 
+        /// Flatten 8 rows of 8 elements into a 64-element array
+        macro_rules! flatten_64 {
+            ($r0:expr, $r1:expr, $r2:expr, $r3:expr, $r4:expr, $r5:expr, $r6:expr, $r7:expr) => {{
+                let r0 = $r0; let r1 = $r1; let r2 = $r2; let r3 = $r3;
+                let r4 = $r4; let r5 = $r5; let r6 = $r6; let r7 = $r7;
+                [
+                    r0[0], r0[1], r0[2], r0[3], r0[4], r0[5], r0[6], r0[7],
+                    r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[6], r1[7],
+                    r2[0], r2[1], r2[2], r2[3], r2[4], r2[5], r2[6], r2[7],
+                    r3[0], r3[1], r3[2], r3[3], r3[4], r3[5], r3[6], r3[7],
+                    r4[0], r4[1], r4[2], r4[3], r4[4], r4[5], r4[6], r4[7],
+                    r5[0], r5[1], r5[2], r5[3], r5[4], r5[5], r5[6], r5[7],
+                    r6[0], r6[1], r6[2], r6[3], r6[4], r6[5], r6[6], r6[7],
+                    r7[0], r7[1], r7[2], r7[3], r7[4], r7[5], r7[6], r7[7],
+                ]
+            }};
+        }
+
+        /// Combine four 64-element arrays into a 256-element array
+        macro_rules! flatten_256 {
+            ($s0:expr, $s1:expr, $s2:expr, $s3:expr) => {{
+                let s0 = $s0; let s1 = $s1; let s2 = $s2; let s3 = $s3;
+                let mut table: [fn(&mut CPU); 256] = [s0[0]; 256];
+                let mut i = 0;
+                while i < 64 { table[i] = s0[i]; i += 1; }
+                while i < 128 { table[i] = s1[i - 64]; i += 1; }
+                while i < 192 { table[i] = s2[i - 128]; i += 1; }
+                while i < 256 { table[i] = s3[i - 192]; i += 1; }
+                table
+            }};
+        }
+
         // Build opcode table by concatenating row arrays
         // Rows 0x00-0x3F: Misc, loads, arithmetic on 16-bit regs, jumps
         let rows_00_3f: [fn(&mut CPU); 64] = [
@@ -1746,7 +1805,7 @@ impl<'a> CPU<'a> {
         ];
 
         // Rows 0x40-0x7F: LD r, r instructions
-        let rows_40_7f: Vec<fn(&mut CPU)> = [
+        let rows_40_7f: [fn(&mut CPU); 64] = flatten_64!(
             ld_r_r_row!(b),
             ld_r_r_row!(c),
             ld_r_r_row!(d),
@@ -1754,11 +1813,11 @@ impl<'a> CPU<'a> {
             ld_r_r_row!(h),
             ld_r_r_row!(l),
             ld_hl_r_row!(),
-            ld_r_r_row!(a),
-        ].into_iter().flatten().collect();
+            ld_r_r_row!(a)
+        );
 
         // Rows 0x80-0xBF: ALU operations
-        let rows_80_bf: Vec<fn(&mut CPU)> = [
+        let rows_80_bf: [fn(&mut CPU); 64] = flatten_64!(
             alu_row!(ADD),
             alu_row!(ADC),
             alu_row!(SUB),
@@ -1766,8 +1825,8 @@ impl<'a> CPU<'a> {
             alu_row!(AND),
             alu_row!(XOR),
             alu_row!(OR),
-            alu_row!(CP),
-        ].into_iter().flatten().collect();
+            alu_row!(CP)
+        );
 
         // Rows 0xC0-0xFF: Control flow, stack, misc
         let rows_c0_ff: [fn(&mut CPU); 64] = [
@@ -1841,13 +1900,8 @@ impl<'a> CPU<'a> {
             I!(RST 0x38),
         ];
 
-        // Combine all rows into a single vec
-        let mut table = Vec::with_capacity(256);
-        table.extend_from_slice(&rows_00_3f);
-        table.extend_from_slice(&rows_40_7f);
-        table.extend_from_slice(&rows_80_bf);
-        table.extend_from_slice(&rows_c0_ff);
-        table
+        // Combine all rows into a single fixed-size array
+        flatten_256!(rows_00_3f, rows_40_7f, rows_80_bf, rows_c0_ff)
     }
 
     pub fn call(&mut self, opcode: u8) {
