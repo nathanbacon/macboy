@@ -1797,7 +1797,63 @@ impl<'a> CPU<'a> {
             }};
         }
 
-        vec![
+        /// Generate a row of LD dest, src instructions for all 8 source registers
+        /// Returns an array that can be flattened into the vec
+        macro_rules! ld_r_r_row {
+            ($dest:ident) => {[
+                I!(LD $dest, b) as fn(&mut CPU),
+                I!(LD $dest, c) as fn(&mut CPU),
+                I!(LD $dest, d) as fn(&mut CPU),
+                I!(LD $dest, e) as fn(&mut CPU),
+                I!(LD $dest, h) as fn(&mut CPU),
+                I!(LD $dest, l) as fn(&mut CPU),
+                I!(LD $dest, (HL)) as fn(&mut CPU),
+                I!(LD $dest, a) as fn(&mut CPU),
+            ]};
+        }
+
+        /// Generate a row of LD (HL), src instructions (with HALT in place of LD (HL), (HL))
+        macro_rules! ld_hl_r_row {
+            () => {[
+                I!(LD ([h l]), b) as fn(&mut CPU),
+                I!(LD ([h l]), c) as fn(&mut CPU),
+                I!(LD ([h l]), d) as fn(&mut CPU),
+                I!(LD ([h l]), e) as fn(&mut CPU),
+                I!(LD ([h l]), h) as fn(&mut CPU),
+                I!(LD ([h l]), l) as fn(&mut CPU),
+                I!(HALT) as fn(&mut CPU),
+                I!(LD ([h l]), a) as fn(&mut CPU),
+            ]};
+        }
+
+        /// Generate a row of ALU instructions for all 8 source registers
+        /// ADD uses lowercase 'a' while other ALU ops use uppercase 'A'
+        macro_rules! alu_row {
+            (ADD) => {[
+                I!(ADD a, b) as fn(&mut CPU),
+                I!(ADD a, c) as fn(&mut CPU),
+                I!(ADD a, d) as fn(&mut CPU),
+                I!(ADD a, e) as fn(&mut CPU),
+                I!(ADD a, h) as fn(&mut CPU),
+                I!(ADD a, l) as fn(&mut CPU),
+                I!(ADD a, (HL)) as fn(&mut CPU),
+                I!(ADD a, a) as fn(&mut CPU),
+            ]};
+            ($op:ident) => {[
+                I!($op A, b) as fn(&mut CPU),
+                I!($op A, c) as fn(&mut CPU),
+                I!($op A, d) as fn(&mut CPU),
+                I!($op A, e) as fn(&mut CPU),
+                I!($op A, h) as fn(&mut CPU),
+                I!($op A, l) as fn(&mut CPU),
+                I!($op A, (HL)) as fn(&mut CPU),
+                I!($op A, a) as fn(&mut CPU),
+            ]};
+        }
+
+        // Build opcode table by concatenating row arrays
+        // Rows 0x00-0x3F: Misc, loads, arithmetic on 16-bit regs, jumps
+        let rows_00_3f: [fn(&mut CPU); 64] = [
             I!(NOP),
             I!(LD [b c], u16),
             I!(LD ([b c]), a),
@@ -1814,7 +1870,7 @@ impl<'a> CPU<'a> {
             I!(DEC c),
             I!(LD c, u8),
             I!(RRCA),
-            /* ROW */
+            /* ROW 0x10 */
             I!(STOP),
             I!(LD [d e], u16),
             I!(LD ([d e]), a),
@@ -1831,7 +1887,7 @@ impl<'a> CPU<'a> {
             I!(DEC e),
             I!(LD e, u8),
             I!(RRA),
-            /* ROW */
+            /* ROW 0x20 */
             I!(JR NZ, i8),
             I!(LD [h l], u16),
             I!(LD(HL+), a),
@@ -1848,7 +1904,7 @@ impl<'a> CPU<'a> {
             I!(DEC l),
             I!(LD l, u8),
             I!(CPL),
-            /* ROW */
+            /* ROW 0x30 */
             I!(JR NC, i8),
             I!(LD sp, u16),
             I!(LD (HL-), a),
@@ -1865,143 +1921,35 @@ impl<'a> CPU<'a> {
             I!(DEC a),
             I!(LD a, u8),
             I!(CCF),
-            /* ROW */
-            I!(LD b, b),
-            I!(LD b, c),
-            I!(LD b, d),
-            I!(LD b, e),
-            I!(LD b, h),
-            I!(LD b, l),
-            I!(LD b, (HL)),
-            I!(LD b, a),
-            I!(LD c, b),
-            I!(LD c, c),
-            I!(LD c, d),
-            I!(LD c, e),
-            I!(LD c, h),
-            I!(LD c, l),
-            I!(LD c, (HL)),
-            I!(LD c, a),
-            /* ROW */
-            I!(LD d, b),
-            I!(LD d, c),
-            I!(LD d, d),
-            I!(LD d, e),
-            I!(LD d, h),
-            I!(LD d, l),
-            I!(LD d, (HL)),
-            I!(LD d, a),
-            I!(LD e, b),
-            I!(LD e, c),
-            I!(LD e, d),
-            I!(LD e, e),
-            I!(LD e, h),
-            I!(LD e, l),
-            I!(LD e, (HL)),
-            I!(LD e, a),
-            /* ROW */
-            I!(LD h, b),
-            I!(LD h, c),
-            I!(LD h, d),
-            I!(LD h, e),
-            I!(LD h, h),
-            I!(LD h, l),
-            I!(LD h, (HL)),
-            I!(LD h, a),
-            I!(LD l, b),
-            I!(LD l, c),
-            I!(LD l, d),
-            I!(LD l, e),
-            I!(LD l, h),
-            I!(LD l, l),
-            I!(LD l, (HL)),
-            I!(LD l, a),
-            /* ROW */
-            I!(LD ([h l]), b),
-            I!(LD ([h l]), c),
-            I!(LD ([h l]), d),
-            I!(LD ([h l]), e),
-            I!(LD ([h l]), h),
-            I!(LD ([h l]), l),
-            I!(HALT),
-            I!(LD ([h l]), a),
-            I!(LD a, b),
-            I!(LD a, c),
-            I!(LD a, d),
-            I!(LD a, e),
-            I!(LD a, h),
-            I!(LD a, l),
-            I!(LD a, (HL)),
-            I!(LD a, a),
-            /* ROW */
-            I!(ADD a, b),
-            I!(ADD a, c),
-            I!(ADD a, d),
-            I!(ADD a, e),
-            I!(ADD a, h),
-            I!(ADD a, l),
-            I!(ADD a, (HL)),
-            I!(ADD a, a),
-            I!(ADC A, b),
-            I!(ADC A, c),
-            I!(ADC A, d),
-            I!(ADC A, e),
-            I!(ADC A, h),
-            I!(ADC A, l),
-            I!(ADC A, (HL)),
-            I!(ADC A, a),
-            /* ROW */
-            I!(SUB A, b),
-            I!(SUB A, c),
-            I!(SUB A, d),
-            I!(SUB A, e),
-            I!(SUB A, h),
-            I!(SUB A, l),
-            I!(SUB A, (HL)),
-            I!(SUB A, a),
-            I!(SBC A, b),
-            I!(SBC A, c),
-            I!(SBC A, d),
-            I!(SBC A, e),
-            I!(SBC A, h),
-            I!(SBC A, l),
-            I!(SBC A, (HL)),
-            I!(SBC A, a),
-            /* ROW */
-            I!(AND A, b),
-            I!(AND A, c),
-            I!(AND A, d),
-            I!(AND A, e),
-            I!(AND A, h),
-            I!(AND A, l),
-            I!(AND A, (HL)),
-            I!(AND A, a),
-            I!(XOR A, b),
-            I!(XOR A, c),
-            I!(XOR A, d),
-            I!(XOR A, e),
-            I!(XOR A, h),
-            I!(XOR A, l),
-            I!(XOR A, (HL)),
-            I!(XOR A, a),
-            /* ROW */
-            I!(OR A, b),
-            I!(OR A, c),
-            I!(OR A, d),
-            I!(OR A, e),
-            I!(OR A, h),
-            I!(OR A, l),
-            I!(OR A, (HL)),
-            I!(OR A, a),
-            I!(CP A, b),
-            I!(CP A, c),
-            I!(CP A, d),
-            I!(CP A, e),
-            I!(CP A, h),
-            I!(CP A, l),
-            I!(CP A, (HL)),
-            I!(CP A, a),
-            /* ROW */
+        ];
+
+        // Rows 0x40-0x7F: LD r, r instructions
+        let rows_40_7f: Vec<fn(&mut CPU)> = [
+            ld_r_r_row!(b),
+            ld_r_r_row!(c),
+            ld_r_r_row!(d),
+            ld_r_r_row!(e),
+            ld_r_r_row!(h),
+            ld_r_r_row!(l),
+            ld_hl_r_row!(),
+            ld_r_r_row!(a),
+        ].into_iter().flatten().collect();
+
+        // Rows 0x80-0xBF: ALU operations
+        let rows_80_bf: Vec<fn(&mut CPU)> = [
+            alu_row!(ADD),
+            alu_row!(ADC),
+            alu_row!(SUB),
+            alu_row!(SBC),
+            alu_row!(AND),
+            alu_row!(XOR),
+            alu_row!(OR),
+            alu_row!(CP),
+        ].into_iter().flatten().collect();
+
+        // Rows 0xC0-0xFF: Control flow, stack, misc
+        let rows_c0_ff: [fn(&mut CPU); 64] = [
+            /* ROW 0xC0 */
             I!(RET get_not_zero),
             I!(POP [b c]),
             I!(JP get_not_zero, u16),
@@ -2018,7 +1966,7 @@ impl<'a> CPU<'a> {
             I!(CALL u16),
             I!(ADC A, u8),
             I!(RST 0x08),
-            /* ROW */
+            /* ROW 0xD0 */
             I!(RET get_not_carry),
             I!(POP [d e]),
             I!(JP get_not_carry, u16),
@@ -2035,7 +1983,7 @@ impl<'a> CPU<'a> {
             I!(NOP),
             I!(SBC A, u8),
             I!(RST 0x18),
-            /* ROW */
+            /* ROW 0xE0 */
             I!(LD(FF00 + u8), A),
             I!(POP [h l]),
             I!(LD(FF00 + C), A),
@@ -2052,7 +2000,7 @@ impl<'a> CPU<'a> {
             I!(NOP),
             I!(XOR A, u8),
             I!(RST 0x28),
-            /* ROW */
+            /* ROW 0xF0 */
             I!(LD A,(FF00+u8)),
             I!(POP [a f]),
             I!(LD A, (FF00+C)),
@@ -2069,7 +2017,15 @@ impl<'a> CPU<'a> {
             I!(NOP),
             I!(CP A, u8),
             I!(RST 0x38),
-        ]
+        ];
+
+        // Combine all rows into a single vec
+        let mut table = Vec::with_capacity(256);
+        table.extend_from_slice(&rows_00_3f);
+        table.extend_from_slice(&rows_40_7f);
+        table.extend_from_slice(&rows_80_bf);
+        table.extend_from_slice(&rows_c0_ff);
+        table
     }
 
     pub fn call(&mut self, opcode: u8) {
