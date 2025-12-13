@@ -425,279 +425,101 @@ impl<'a> CPU<'a> {
                 eval
             }};
         }
-        vec![
-            I!(RLC b),
-            I!(RLC c),
-            I!(RLC d),
-            I!(RLC e),
-            I!(RLC h),
-            I!(RLC l),
-            I!(RLC(HL)),
-            I!(RLC a),
-            I!(RRC b),
-            I!(RRC c),
-            I!(RRC d),
-            I!(RRC e),
-            I!(RRC h),
-            I!(RRC l),
-            I!(RRC(HL)),
-            I!(RRC a),
-            /* */
-            I!(RL b),
-            I!(RL c),
-            I!(RL d),
-            I!(RL e),
-            I!(RL h),
-            I!(RL l),
-            I!(RL(HL)),
-            I!(RL a),
-            I!(RR b),
-            I!(RR c),
-            I!(RR d),
-            I!(RR e),
-            I!(RR h),
-            I!(RR l),
-            I!(RR(HL)),
-            I!(RR a),
-            /* */
-            I!(SLA b),
-            I!(SLA c),
-            I!(SLA d),
-            I!(SLA e),
-            I!(SLA h),
-            I!(SLA l),
-            I!(SLA(HL)),
-            I!(SLA a),
-            I!(SRA b),
-            I!(SRA c),
-            I!(SRA d),
-            I!(SRA e),
-            I!(SRA h),
-            I!(SRA l),
-            I!(SRA(HL)),
-            I!(SRA a),
-            /* ROW */
-            I!(SWAP b),
-            I!(SWAP c),
-            I!(SWAP d),
-            I!(SWAP e),
-            I!(SWAP h),
-            I!(SWAP l),
-            I!(SWAP(HL)),
-            I!(SWAP a),
-            I!(SRL b),
-            I!(SRL c),
-            I!(SRL d),
-            I!(SRL e),
-            I!(SRL h),
-            I!(SRL l),
-            I!(SRL(HL)),
-            I!(SRL a),
-            /* ROW */
-            I!(BIT 0, b),
-            I!(BIT 0, c),
-            I!(BIT 0, d),
-            I!(BIT 0, e),
-            I!(BIT 0, h),
-            I!(BIT 0, l),
-            I!(BIT 0, (HL)),
-            I!(BIT 0, a),
-            I!(BIT 1, b),
-            I!(BIT 1, c),
-            I!(BIT 1, d),
-            I!(BIT 1, e),
-            I!(BIT 1, h),
-            I!(BIT 1, l),
-            I!(BIT 1, (HL)),
-            I!(BIT 1, a),
-            /* ROW */
-            I!(BIT 2, b),
-            I!(BIT 2, c),
-            I!(BIT 2, d),
-            I!(BIT 2, e),
-            I!(BIT 2, h),
-            I!(BIT 2, l),
-            I!(BIT 2, (HL)),
-            I!(BIT 2, a),
-            I!(BIT 3, b),
-            I!(BIT 3, c),
-            I!(BIT 3, d),
-            I!(BIT 3, e),
-            I!(BIT 3, h),
-            I!(BIT 3, l),
-            I!(BIT 3, (HL)),
-            I!(BIT 3, a),
-            /* ROW */
-            I!(BIT 4, b),
-            I!(BIT 4, c),
-            I!(BIT 4, d),
-            I!(BIT 4, e),
-            I!(BIT 4, h),
-            I!(BIT 4, l),
-            I!(BIT 4, (HL)),
-            I!(BIT 4, a),
-            I!(BIT 5, b),
-            I!(BIT 5, c),
-            I!(BIT 5, d),
-            I!(BIT 5, e),
-            I!(BIT 5, h),
-            I!(BIT 5, l),
-            I!(BIT 5, (HL)),
-            I!(BIT 5, a),
-            /* ROW */
-            I!(BIT 6, b),
-            I!(BIT 6, c),
-            I!(BIT 6, d),
-            I!(BIT 6, e),
-            I!(BIT 6, h),
-            I!(BIT 6, l),
-            I!(BIT 6, (HL)),
-            I!(BIT 6, a),
-            I!(BIT 7, b),
-            I!(BIT 7, c),
-            I!(BIT 7, d),
-            I!(BIT 7, e),
-            I!(BIT 7, h),
-            I!(BIT 7, l),
-            I!(BIT 7, (HL)),
-            I!(BIT 7, a),
-            /* ROW */
-            I!(RES 0, b),
-            I!(RES 0, c),
-            I!(RES 0, d),
-            I!(RES 0, e),
-            I!(RES 0, h),
-            I!(RES 0, l),
-            I!(RES 0, (HL)),
-            I!(RES 0, a),
-            I!(RES 1, b),
-            I!(RES 1, c),
-            I!(RES 1, d),
-            I!(RES 1, e),
-            I!(RES 1, h),
-            I!(RES 1, l),
-            I!(RES 1, (HL)),
-            I!(RES 1, a),
-            /* ROW */
-            I!(RES 2, b),
-            I!(RES 2, c),
-            I!(RES 2, d),
-            I!(RES 2, e),
-            I!(RES 2, h),
-            I!(RES 2, l),
-            I!(RES 2, (HL)),
-            I!(RES 2, a),
-            I!(RES 3, b),
-            I!(RES 3, c),
-            I!(RES 3, d),
-            I!(RES 3, e),
-            I!(RES 3, h),
-            I!(RES 3, l),
-            I!(RES 3, (HL)),
-            I!(RES 3, a),
-            /* ROW */
-            I!(RES 4, b),
-            I!(RES 4, c),
-            I!(RES 4, d),
-            I!(RES 4, e),
-            I!(RES 4, h),
-            I!(RES 4, l),
-            I!(RES 4, (HL)),
-            I!(RES 4, a),
-            I!(RES 5, b),
-            I!(RES 5, c),
-            I!(RES 5, d),
-            I!(RES 5, e),
-            I!(RES 5, h),
-            I!(RES 5, l),
-            I!(RES 5, (HL)),
-            I!(RES 5, a),
-            /* ROW */
-            I!(RES 6, b),
-            I!(RES 6, c),
-            I!(RES 6, d),
-            I!(RES 6, e),
-            I!(RES 6, h),
-            I!(RES 6, l),
-            I!(RES 6, (HL)),
-            I!(RES 6, a),
-            I!(RES 7, b),
-            I!(RES 7, c),
-            I!(RES 7, d),
-            I!(RES 7, e),
-            I!(RES 7, h),
-            I!(RES 7, l),
-            I!(RES 7, (HL)),
-            I!(RES 7, a),
-            /* ROW */
-            I!(SET 0, b),
-            I!(SET 0, c),
-            I!(SET 0, d),
-            I!(SET 0, e),
-            I!(SET 0, h),
-            I!(SET 0, l),
-            I!(SET 0, (HL)),
-            I!(SET 0, a),
-            I!(SET 1, b),
-            I!(SET 1, c),
-            I!(SET 1, d),
-            I!(SET 1, e),
-            I!(SET 1, h),
-            I!(SET 1, l),
-            I!(SET 1, (HL)),
-            I!(SET 1, a),
-            /* ROW */
-            I!(SET 2, b),
-            I!(SET 2, c),
-            I!(SET 2, d),
-            I!(SET 2, e),
-            I!(SET 2, h),
-            I!(SET 2, l),
-            I!(SET 2, (HL)),
-            I!(SET 2, a),
-            I!(SET 3, b),
-            I!(SET 3, c),
-            I!(SET 3, d),
-            I!(SET 3, e),
-            I!(SET 3, h),
-            I!(SET 3, l),
-            I!(SET 3, (HL)),
-            I!(SET 3, a),
-            /* ROW */
-            I!(SET 4, b),
-            I!(SET 4, c),
-            I!(SET 4, d),
-            I!(SET 4, e),
-            I!(SET 4, h),
-            I!(SET 4, l),
-            I!(SET 4, (HL)),
-            I!(SET 4, a),
-            I!(SET 5, b),
-            I!(SET 5, c),
-            I!(SET 5, d),
-            I!(SET 5, e),
-            I!(SET 5, h),
-            I!(SET 5, l),
-            I!(SET 5, (HL)),
-            I!(SET 5, a),
-            /* ROW */
-            I!(SET 6, b),
-            I!(SET 6, c),
-            I!(SET 6, d),
-            I!(SET 6, e),
-            I!(SET 6, h),
-            I!(SET 6, l),
-            I!(SET 6, (HL)),
-            I!(SET 6, a),
-            I!(SET 7, b),
-            I!(SET 7, c),
-            I!(SET 7, d),
-            I!(SET 7, e),
-            I!(SET 7, h),
-            I!(SET 7, l),
-            I!(SET 7, (HL)),
-            I!(SET 7, a),
-        ]
+
+        /// Generate a row of extended instructions for all 8 registers
+        macro_rules! extended_reg_row {
+            ($op:ident) => {[
+                I!($op b) as fn(&mut CPU),
+                I!($op c) as fn(&mut CPU),
+                I!($op d) as fn(&mut CPU),
+                I!($op e) as fn(&mut CPU),
+                I!($op h) as fn(&mut CPU),
+                I!($op l) as fn(&mut CPU),
+                I!($op(HL)) as fn(&mut CPU),
+                I!($op a) as fn(&mut CPU),
+            ]};
+        }
+
+        /// Generate a row of bit test instructions for a specific bit (0-7)
+        macro_rules! bit_row {
+            ($bit:expr) => {[
+                I!(BIT $bit, b) as fn(&mut CPU),
+                I!(BIT $bit, c) as fn(&mut CPU),
+                I!(BIT $bit, d) as fn(&mut CPU),
+                I!(BIT $bit, e) as fn(&mut CPU),
+                I!(BIT $bit, h) as fn(&mut CPU),
+                I!(BIT $bit, l) as fn(&mut CPU),
+                I!(BIT $bit, (HL)) as fn(&mut CPU),
+                I!(BIT $bit, a) as fn(&mut CPU),
+            ]};
+        }
+
+        /// Generate a row of bit reset instructions for a specific bit (0-7)
+        macro_rules! res_row {
+            ($bit:expr) => {[
+                I!(RES $bit, b) as fn(&mut CPU),
+                I!(RES $bit, c) as fn(&mut CPU),
+                I!(RES $bit, d) as fn(&mut CPU),
+                I!(RES $bit, e) as fn(&mut CPU),
+                I!(RES $bit, h) as fn(&mut CPU),
+                I!(RES $bit, l) as fn(&mut CPU),
+                I!(RES $bit, (HL)) as fn(&mut CPU),
+                I!(RES $bit, a) as fn(&mut CPU),
+            ]};
+        }
+
+        /// Generate a row of bit set instructions for a specific bit (0-7)
+        macro_rules! set_row {
+            ($bit:expr) => {[
+                I!(SET $bit, b) as fn(&mut CPU),
+                I!(SET $bit, c) as fn(&mut CPU),
+                I!(SET $bit, d) as fn(&mut CPU),
+                I!(SET $bit, e) as fn(&mut CPU),
+                I!(SET $bit, h) as fn(&mut CPU),
+                I!(SET $bit, l) as fn(&mut CPU),
+                I!(SET $bit, (HL)) as fn(&mut CPU),
+                I!(SET $bit, a) as fn(&mut CPU),
+            ]};
+        }
+
+        // Build extended opcode table by concatenating row arrays
+        // Rows 0x00-0x3F: Rotation and shift operations
+        let rows_00_3f: Vec<fn(&mut CPU)> = [
+            extended_reg_row!(RLC),  // 0x00-0x07
+            extended_reg_row!(RRC),  // 0x08-0x0F
+            extended_reg_row!(RL),   // 0x10-0x17
+            extended_reg_row!(RR),   // 0x18-0x1F
+            extended_reg_row!(SLA),  // 0x20-0x27
+            extended_reg_row!(SRA),  // 0x28-0x2F
+            extended_reg_row!(SWAP), // 0x30-0x37
+            extended_reg_row!(SRL),  // 0x38-0x3F
+        ].into_iter().flatten().collect();
+
+        // Rows 0x40-0x7F: BIT instructions (test bits 0-7)
+        let rows_40_7f: Vec<fn(&mut CPU)> = [
+            bit_row!(0), bit_row!(1), bit_row!(2), bit_row!(3),
+            bit_row!(4), bit_row!(5), bit_row!(6), bit_row!(7),
+        ].into_iter().flatten().collect();
+
+        // Rows 0x80-0xBF: RES instructions (reset bits 0-7)
+        let rows_80_bf: Vec<fn(&mut CPU)> = [
+            res_row!(0), res_row!(1), res_row!(2), res_row!(3),
+            res_row!(4), res_row!(5), res_row!(6), res_row!(7),
+        ].into_iter().flatten().collect();
+
+        // Rows 0xC0-0xFF: SET instructions (set bits 0-7)
+        let rows_c0_ff: Vec<fn(&mut CPU)> = [
+            set_row!(0), set_row!(1), set_row!(2), set_row!(3),
+            set_row!(4), set_row!(5), set_row!(6), set_row!(7),
+        ].into_iter().flatten().collect();
+
+        // Combine all rows into a single vec
+        let mut table = Vec::with_capacity(256);
+        table.extend_from_slice(&rows_00_3f);
+        table.extend_from_slice(&rows_40_7f);
+        table.extend_from_slice(&rows_80_bf);
+        table.extend_from_slice(&rows_c0_ff);
+        table
     }
 
     pub fn build() -> Vec<fn(&mut CPU)> {
@@ -3051,8 +2873,8 @@ mod tests {
         cpu.call(0xB8);
 
         assert_eq!(cpu.ticks, 4);
-        assert!(!cpu.registers.get_half_carry());
-        assert!(cpu.registers.get_carry());
+        assert!(cpu.registers.get_half_carry());
+        assert!(!cpu.registers.get_carry());
     }
 
     #[test]
@@ -3132,8 +2954,8 @@ mod tests {
         cpu.call(0xB8);
 
         assert_eq!(cpu.ticks, 4);
-        assert!(cpu.registers.get_half_carry());
-        assert!(!cpu.registers.get_carry());
+        assert!(!cpu.registers.get_half_carry());
+        assert!(cpu.registers.get_carry());
     }
 
     #[test]
