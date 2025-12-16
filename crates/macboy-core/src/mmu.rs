@@ -79,6 +79,7 @@ pub struct MMU {
     interrupts: Interrupts,
     registers: HardwareRegisters,
     timer_counter: u16,
+    tima_counter: u32,
 }
 
 impl MMU {
@@ -94,6 +95,7 @@ impl MMU {
             interrupts: Interrupts::new(),
             registers: HardwareRegisters::new(),
             timer_counter: 0,
+            tima_counter: 0,
         }
     }
 
@@ -116,7 +118,8 @@ impl MMU {
             }
             0xE000..=0xFDFF => {
                 // forbidden according to manual but in actuality, it's a echo of working ram
-                panic!("unimplemented read to 0xE000..=0xFDFF")
+                let address = 0x1FFF & address;
+                self.working_memory[address]
             }
             0xFE00..=0xFE9F => {
                 // TODO: implement OAM access here
@@ -177,9 +180,12 @@ impl MMU {
                 // Writing any value to DIV resets the timer counter
                 self.timer_counter = 0;
             }
-            0xFF05 => self.registers.tima = value,
+            0xFF05 => self.set_tima_value(value),
             0xFF06 => self.registers.tma = value,
-            0xFF07 => self.registers.tac = TimerControl::from_byte(value),
+            0xFF07 => {
+                self.registers.tac = TimerControl::from_byte(value);
+                self.set_tima_value(self.registers.tma);
+            }
             0xFF4D => self.registers.key1 = value,
             0xFF46 => {
                 // DMA
@@ -201,7 +207,27 @@ impl MMU {
                 // DIV is the upper 8 bits of the 16-bit timer counter
                 (self.timer_counter >> 8) as u8
             }
-            0xFF05 => self.registers.tima,
+            0xFF05 => {
+                match self.registers.tac.timer_select {
+                    0 => {
+                        // 4096 Hz
+                        (self.tima_counter >> 10) as u8
+                    }
+                    1 => {
+                        // 262144 Hz
+                        (self.tima_counter >> 4) as u8
+                    }
+                    2 => {
+                        // 65536 Hz
+                        (self.tima_counter >> 6) as u8
+                    }
+                    3 => {
+                        // 16384 Hz
+                        (self.tima_counter >> 8) as u8
+                    }
+                    _ => unreachable!(),
+                }
+            }
             0xFF06 => self.registers.tma,
             0xFF07 => self.registers.tac.to_byte(),
             0xFF4D => self.registers.key1,
@@ -232,8 +258,47 @@ impl MMU {
     }
 
     /// Update timer registers based on the number of elapsed cycles
-    pub fn tick(&mut self, cycles: u8) {
+    pub fn tick(&mut self, cycles: u32) {
         self.timer_counter = self.timer_counter.wrapping_add(cycles as u16);
+        if self.registers.tac.timer_started {
+            self.tima_counter = self.tima_counter.wrapping_add(cycles);
+        }
+    }
+
+    fn detect_tima_overflow(&self) -> bool {
+        let shifted = match self.registers.tac.timer_select {
+            0 => self.tima_counter >> 10,  // 4096 Hz
+            1 => self.tima_counter >> 4,   // 262144 Hz
+            2 => self.tima_counter >> 6,   // 65536 Hz
+            3 => self.tima_counter >> 8,   // 16384 Hz
+            _ => unreachable!(),
+        } as u16;
+        
+        (shifted & 0xFF00) != 0
+    }
+
+    /// Set TIMA to a specific value by updating tima_counter
+    fn set_tima_value(&mut self, value: u8) {
+        let shift_amount = match self.registers.tac.timer_select {
+            0 => 10,  // 4096 Hz
+            1 => 4,   // 262144 Hz
+            2 => 6,   // 65536 Hz
+            3 => 8,   // 16384 Hz
+            _ => unreachable!(),
+        };
+        
+        // Set tima_counter so that (tima_counter >> shift_amount) equals value
+        self.tima_counter = (value as u32) << shift_amount;
+    }
+
+    /// Check for TIMA overflow and handle it by reloading from TMA
+    fn check_and_handle_tima_overflow(&mut self) {
+        if self.detect_tima_overflow() {
+            // Reload TIMA from TMA
+            self.set_tima_value(self.registers.tma);
+            
+            // TODO: Trigger timer interrupt
+        }
     }
 
     /// Get a reference to a sprite in OAM (for testing/debugging)
@@ -493,5 +558,235 @@ mod tests {
         // Writing 0xFF should also reset
         mmu.write(0xFF04, 0xFF);
         assert_eq!(mmu.read(0xFF04), 0);
+    }
+
+    #[test]
+    fn test_tima_overflow_detection_with_tac_0() {
+        let mut mmu = setup_mmu();
+        
+        // Set TAC timer_select to 0 (4096 Hz, shift >> 10)
+        mmu.write(0xFF07, 0b100); // timer_select = 0, timer_started = false
+        
+        // For TAC=0, we shift by 10, so to get a value in the 0x01FF00 range after shifting,
+        // we need tima_counter to have bits 18-26 set
+        // Let's tick enough to set bit 18 (after shift >> 10, this becomes bit 8)
+        let cycles = 1 << 18;
+        mmu.tick(cycles - 1);
+        assert!(!mmu.detect_tima_overflow());
+        mmu.tick(1);
+        
+        assert!(mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_tima_overflow_detection_with_tac_1() {
+        let mut mmu = setup_mmu();
+        
+        // Set TAC timer_select to 1 (262144 Hz, shift >> 4)
+        mmu.write(0xFF07, 0b101); // timer_select = 1, timer_started = false
+        
+        // For TAC=1, we shift by 4, so to get bit 8 set after shifting,
+        // we need bit 12 set in tima_counter
+        let cycles = 1 << 12;
+        mmu.tick(cycles - 1);
+        assert!(!mmu.detect_tima_overflow());
+        mmu.tick(1);
+        
+        assert!(mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_tima_overflow_detection_with_tac_2() {
+        let mut mmu = setup_mmu();
+        
+        // Set TAC timer_select to 2 (65536 Hz, shift >> 6)
+        mmu.write(0xFF07, 0b110); // timer_select = 2, timer_started = false
+        
+        // For TAC=2, we shift by 6, so to get bit 8 set after shifting,
+        // we need bit 14 set in tima_counter
+        let cycles = 1 << 14;
+        mmu.tick(cycles - 1);
+        assert!(!mmu.detect_tima_overflow());
+        mmu.tick(1);
+        
+        assert!(mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_tima_overflow_detection_with_tac_3() {
+        let mut mmu = setup_mmu();
+        
+        // Set TAC timer_select to 3 (16384 Hz, shift >> 8)
+        mmu.write(0xFF07, 0b111); // timer_select = 3, timer_started = false
+        
+        // For TAC=3, we shift by 8, so to get bit 8 set after shifting,
+        // we need bit 16 set in tima_counter
+        let cycles = 1 << 16;
+        mmu.tick(cycles - 1);
+        assert!(!mmu.detect_tima_overflow());
+        mmu.tick(1);
+        
+        assert!(mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_check_and_handle_tima_overflow_reloads_from_tma() {
+        let mut mmu = setup_mmu();
+        
+        // Set TMA to a known value
+        mmu.write(0xFF06, 0x42);
+        
+        // Set TAC timer_select to 0 (4096 Hz, shift >> 10), timer enabled
+        // Note: Writing TAC currently resets TIMA to TMA (0x42)
+        mmu.write(0xFF07, 0b100);
+        
+        // Verify TIMA starts at TMA value after TAC write
+        assert_eq!(mmu.read(0xFF05), 0x42);
+        
+        // Calculate cycles needed to go from 0x42 to overflow (0x100)
+        // We need (0x100 - 0x42) = 0xBE = 190 TIMA increments
+        // For TAC=0, each TIMA increment is 1024 cycles (2^10)
+        let tima_increments_to_overflow = 0x100 - 0x42;
+        let cycles_per_increment = 1 << 10;
+        let cycles_to_overflow = tima_increments_to_overflow * cycles_per_increment;
+        
+        // Tick to just before overflow
+        mmu.tick(cycles_to_overflow - 1);
+        assert_eq!(mmu.read(0xFF05), 0xFF); // TIMA should be at max
+        assert!(!mmu.detect_tima_overflow());
+        
+        // Tick to trigger overflow
+        mmu.tick(1);
+        assert!(mmu.detect_tima_overflow());
+        
+        // Handle the overflow
+        mmu.check_and_handle_tima_overflow();
+        
+        // TIMA should now be reloaded from TMA
+        assert_eq!(mmu.read(0xFF05), 0x42);
+        assert!(!mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_check_and_handle_tima_overflow_with_tac_1() {
+        let mut mmu = setup_mmu();
+        
+        // Set TMA to a different value
+        mmu.write(0xFF06, 0xA5);
+        
+        // Set TAC timer_select to 1 (262144 Hz, shift >> 4)
+        mmu.write(0xFF07, 0b001);
+        
+        // Tick to trigger overflow
+        let cycles = 1 << 12;
+        mmu.tick(cycles);
+        
+        // Handle the overflow
+        mmu.check_and_handle_tima_overflow();
+        
+        // TIMA should be reloaded from TMA
+        assert_eq!(mmu.read(0xFF05), 0xA5);
+        assert!(!mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_check_and_handle_tima_overflow_with_tma_zero() {
+        let mut mmu = setup_mmu();
+        
+        // Set TMA to 0
+        mmu.write(0xFF06, 0x00);
+        
+        // Set TAC timer_select to 2 (65536 Hz, shift >> 6)
+        mmu.write(0xFF07, 0b010);
+        
+        // Tick to trigger overflow
+        let cycles = 1 << 14;
+        mmu.tick(cycles);
+        
+        // Handle the overflow
+        mmu.check_and_handle_tima_overflow();
+        
+        // TIMA should be reloaded to 0
+        assert_eq!(mmu.read(0xFF05), 0x00);
+        assert!(!mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_check_and_handle_tima_overflow_with_tma_max() {
+        let mut mmu = setup_mmu();
+        
+        // Set TMA to max value
+        mmu.write(0xFF06, 0xFF);
+        
+        // Set TAC timer_select to 3 (16384 Hz, shift >> 8)
+        mmu.write(0xFF07, 0b011);
+        
+        // Tick to trigger overflow
+        let cycles = 1 << 16;
+        mmu.tick(cycles);
+        
+        // Handle the overflow
+        mmu.check_and_handle_tima_overflow();
+        
+        // TIMA should be reloaded to 0xFF
+        assert_eq!(mmu.read(0xFF05), 0xFF);
+        assert!(!mmu.detect_tima_overflow());
+    }
+
+    #[test]
+    fn test_tima_does_not_advance_when_timer_disabled() {
+        let mut mmu = setup_mmu();
+        
+        // Set TAC with timer_started = false (bit 2 not set)
+        mmu.write(0xFF07, 0b000); // timer_select = 0, timer_started = false
+        
+        // TIMA should start at 0
+        assert_eq!(mmu.read(0xFF05), 0);
+        
+        // Tick a significant number of cycles
+        mmu.tick(1024);
+        
+        // TIMA should still be 0 since timer is disabled
+        // TODO: This test will fail until we implement the timer enable/disable logic
+        assert_eq!(mmu.read(0xFF05), 0);
+    }
+
+    #[test]
+    fn test_tima_advances_when_timer_enabled() {
+        let mut mmu = setup_mmu();
+        
+        // Set TAC with timer_started = true (bit 2 set)
+        mmu.write(0xFF07, 0b100); // timer_select = 0, timer_started = true
+        
+        // TIMA should start at 0
+        assert_eq!(mmu.read(0xFF05), 0);
+        
+        // Tick enough cycles to increment TIMA (for TAC=0, shift >> 10)
+        mmu.tick(1024); // This should increment TIMA by 1
+        
+        // TIMA should have advanced
+        // TODO: This test will fail until we implement the timer enable/disable logic
+        assert_eq!(mmu.read(0xFF05), 1);
+    }
+
+    #[test]
+    fn test_tima_stops_advancing_when_timer_disabled_mid_count() {
+        let mut mmu = setup_mmu();
+        
+        // Enable timer and tick some cycles
+        mmu.write(0xFF07, 0b100); // timer_select = 0, timer_started = true
+        mmu.tick(1024); // TIMA = 1
+        
+        // Disable timer
+        mmu.write(0xFF07, 0b000); // timer_select = 0, timer_started = false
+        
+        let tima_before = mmu.read(0xFF05);
+        
+        // Tick more cycles
+        mmu.tick(2048);
+        
+        // TIMA should not have changed
+        // TODO: This test will fail until we implement the timer enable/disable logic
+        assert_eq!(mmu.read(0xFF05), tima_before);
     }
 }
