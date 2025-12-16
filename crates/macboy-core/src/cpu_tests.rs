@@ -1302,3 +1302,349 @@ fn test_cb_res() {
     cpu.execute_extended(ExtendedOpcode::Res3B);
     assert_eq!(cpu.registers.b, 0b11110111);
 }
+
+// ============================================================================
+// DAA (Decimal Adjust Accumulator) Instruction Tests
+// ============================================================================
+// DAA is used after BCD (Binary Coded Decimal) addition or subtraction.
+// It adjusts the A register to produce a valid BCD result.
+//
+// After ADDITION (N=0):
+//   - If lower nibble > 9 OR half-carry set: add 0x06
+//   - If upper nibble > 9 OR carry set (or A > 0x9F): add 0x60 and set carry
+//
+// After SUBTRACTION (N=1):
+//   - If half-carry set: subtract 0x06
+//   - If carry set: subtract 0x60
+
+// --- DAA After Addition (N flag clear) ---
+
+#[test]
+fn test_daa_addition_no_adjustment_needed() {
+    // BCD 15 + 23 = 38 (0x15 + 0x23 = 0x38, valid BCD, no adjustment)
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x38;
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x38, "No adjustment needed for valid BCD");
+    assert!(!cpu.registers.get_carry(), "No carry for result < 100");
+    assert!(!cpu.registers.get_half_carry(), "Half-carry should be cleared");
+    assert!(!cpu.registers.get_zero(), "Result is not zero");
+}
+
+#[test]
+fn test_daa_addition_lower_nibble_exceeds_9() {
+    // BCD 15 + 17 = 32: 0x15 + 0x17 = 0x2C, needs +0x06 = 0x32
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x2C; // Lower nibble C > 9
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x32, "Should add 0x06 when lower nibble > 9");
+    assert!(!cpu.registers.get_carry());
+}
+
+#[test]
+fn test_daa_addition_half_carry_set() {
+    // When half-carry is set from previous ADD, adjust lower nibble
+    // BCD 19 + 02 = 21: 0x19 + 0x02 = 0x1B with H flag, needs +0x06 = 0x21
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x1B;
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(true); // Set by previous ADD
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x21, "Should add 0x06 when H flag set");
+    assert!(!cpu.registers.get_half_carry(), "H flag should be cleared");
+}
+
+#[test]
+fn test_daa_addition_upper_nibble_exceeds_9() {
+    // BCD 50 + 60 = 110: 0x50 + 0x60 = 0xB0, needs +0x60 = 0x10 with carry
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0xB0; // Upper nibble B > 9
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x10, "Should wrap to 0x10");
+    assert!(cpu.registers.get_carry(), "Should set carry for result >= 100");
+}
+
+#[test]
+fn test_daa_addition_carry_already_set() {
+    // When carry was set by previous ADD (overflow from 99+xx)
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x20;
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(true); // Set by previous ADD overflow
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x80, "Should add 0x60 when C flag set");
+    assert!(cpu.registers.get_carry(), "Carry should remain set");
+}
+
+#[test]
+fn test_daa_addition_both_nibbles_need_adjustment() {
+    // BCD 58 + 47 = 105: 0x58 + 0x47 = 0x9F, needs +0x06 = 0xA5, then +0x60 = 0x05 with carry
+    // Actually let's use a cleaner example:
+    // Lower nibble C > 9: needs +0x06
+    // After +0x06: result > 0x9F: needs +0x60
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x9C; // Lower nibble C > 9, upper nibble 9
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    // 0x9C + 0x06 = 0xA2, then 0xA2 + 0x60 = 0x102 -> 0x02 with carry
+    assert_eq!(cpu.registers.a, 0x02, "Should add 0x66 for both nibble adjustment");
+    assert!(cpu.registers.get_carry(), "Should set carry");
+}
+
+#[test]
+fn test_daa_addition_result_zero() {
+    // 0x00 after addition needs no adjustment, sets zero flag
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x00;
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x00);
+    assert!(cpu.registers.get_zero(), "Zero flag should be set");
+}
+
+#[test]
+fn test_daa_addition_99_plus_01() {
+    // BCD 99 + 01 = 100: 0x99 + 0x01 = 0x9A, needs +0x06 = 0xA0, then +0x60 = 0x00 with carry
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x9A; // 0x99 + 0x01
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x00, "99 + 01 = 100, wraps to 00");
+    assert!(cpu.registers.get_carry(), "Should set carry for >= 100");
+    assert!(cpu.registers.get_zero(), "Result is zero");
+}
+
+// --- DAA After Subtraction (N flag set) ---
+
+#[test]
+fn test_daa_subtraction_no_adjustment_needed() {
+    // BCD 45 - 23 = 22: result is 0x22, valid BCD
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x22;
+    cpu.registers.negative(true); // Previous SUB set N flag
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x22, "No adjustment needed");
+    assert!(cpu.registers.get_negative(), "N flag should be preserved");
+}
+
+#[test]
+fn test_daa_subtraction_half_carry_set() {
+    // BCD 30 - 12 = 18: 0x30 - 0x12 with half borrow
+    // Result might be 0x1E with H flag, DAA subtracts 0x06 = 0x18
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x1E;
+    cpu.registers.negative(true);
+    cpu.registers.half_carry(true); // Half borrow from SUB
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x18, "Should subtract 0x06 when H flag set after SUB");
+    assert!(!cpu.registers.get_half_carry(), "H flag should be cleared");
+}
+
+#[test]
+fn test_daa_subtraction_carry_set() {
+    // BCD 20 - 50 = -30 (borrow): With carry flag set after SUB
+    // Result with carry would need -0x60 adjustment
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0xD0; // Would represent underflow
+    cpu.registers.negative(true);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(true); // Borrow from SUB
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x70, "Should subtract 0x60 when C flag set after SUB");
+    assert!(cpu.registers.get_carry(), "Carry should remain set");
+}
+
+#[test]
+fn test_daa_subtraction_both_flags_set() {
+    // Subtraction with both half-carry and carry (full borrow)
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x9A;
+    cpu.registers.negative(true);
+    cpu.registers.half_carry(true);
+    cpu.registers.carry(true);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    // Should subtract both 0x06 and 0x60 = 0x66
+    assert_eq!(cpu.registers.a, 0x34, "Should subtract 0x66 for both adjustments");
+}
+
+#[test]
+fn test_daa_subtraction_result_zero() {
+    // BCD 50 - 50 = 0
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x00;
+    cpu.registers.negative(true);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x00);
+    assert!(cpu.registers.get_zero(), "Zero flag should be set");
+}
+
+// --- DAA Integration Tests (full ADD + DAA sequence) ---
+
+#[test]
+fn test_daa_after_add_15_plus_27() {
+    // BCD: 15 + 27 = 42
+    // Binary: 0x15 + 0x27 = 0x3C, DAA adjusts to 0x42
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x15;
+    cpu.registers.b = 0x27;
+    
+    cpu.call(Opcode::AddAB as u8);
+    assert_eq!(cpu.registers.a, 0x3C, "Raw binary addition");
+    
+    cpu.call(Opcode::Daa as u8);
+    assert_eq!(cpu.registers.a, 0x42, "BCD result: 15 + 27 = 42");
+    assert!(!cpu.registers.get_carry());
+}
+
+#[test]
+fn test_daa_after_add_99_plus_01_integration() {
+    // BCD: 99 + 01 = 100 (wraps to 00 with carry)
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x99;
+    cpu.registers.b = 0x01;
+    
+    cpu.call(Opcode::AddAB as u8);
+    // 0x99 + 0x01 = 0x9A, half-carry might be set
+    
+    cpu.call(Opcode::Daa as u8);
+    assert_eq!(cpu.registers.a, 0x00, "BCD result: 99 + 01 = 00 (mod 100)");
+    assert!(cpu.registers.get_carry(), "Should have BCD carry");
+}
+
+#[test]
+fn test_daa_after_sub_50_minus_25() {
+    // BCD: 50 - 25 = 25
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x50;
+    cpu.registers.b = 0x25;
+    
+    cpu.call(Opcode::SubB as u8);
+    // 0x50 - 0x25 = 0x2B
+    
+    cpu.call(Opcode::Daa as u8);
+    assert_eq!(cpu.registers.a, 0x25, "BCD result: 50 - 25 = 25");
+    assert!(!cpu.registers.get_carry());
+}
+
+#[test]
+fn test_daa_after_sub_32_minus_08() {
+    // BCD: 32 - 08 = 24
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x32;
+    cpu.registers.b = 0x08;
+    
+    cpu.call(Opcode::SubB as u8);
+    // 0x32 - 0x08 = 0x2A with half-borrow
+    
+    cpu.call(Opcode::Daa as u8);
+    assert_eq!(cpu.registers.a, 0x24, "BCD result: 32 - 08 = 24");
+}
+
+// --- Edge Cases ---
+
+#[test]
+fn test_daa_preserves_negative_flag() {
+    // N flag should NOT be modified by DAA
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x22;
+    cpu.registers.negative(true);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert!(cpu.registers.get_negative(), "N flag must be preserved");
+}
+
+#[test]
+fn test_daa_clears_half_carry() {
+    // Half-carry flag should ALWAYS be cleared by DAA
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x00;
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(true);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert!(!cpu.registers.get_half_carry(), "H flag must be cleared by DAA");
+}
+
+#[test]
+fn test_daa_boundary_0x9f() {
+    // 0x9F is the boundary: > 0x9F needs upper nibble adjustment
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0xA0;
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x00);
+    assert!(cpu.registers.get_carry(), "Value >= 0xA0 should set carry");
+}
+
+#[test]
+fn test_daa_all_nines() {
+    // BCD 99 with no adjustment needed
+    let mut cpu = setup_cpu();
+    cpu.registers.a = 0x99;
+    cpu.registers.negative(false);
+    cpu.registers.half_carry(false);
+    cpu.registers.carry(false);
+    
+    cpu.call(Opcode::Daa as u8);
+    
+    assert_eq!(cpu.registers.a, 0x99, "0x99 is valid BCD, no adjustment");
+    assert!(!cpu.registers.get_carry());
+}
+
