@@ -8,7 +8,7 @@ pub struct HardwareRegisters {
     pub p1: u8,      // 0xFF00 - Joypad
     pub sb: u8,      // 0xFF01 - Serial transfer data
     pub sc: u8,      // 0xFF02 - Serial transfer control
-    pub div: u8,     // 0xFF04 - Divider register
+    // div (0xFF04) is computed from timer_counter, not stored
     pub tima: u8,    // 0xFF05 - Timer counter
     pub tma: u8,     // 0xFF06 - Timer modulo
     pub tac: u8,     // 0xFF07 - Timer control
@@ -24,7 +24,6 @@ impl HardwareRegisters {
             p1: 0,
             sb: 0,
             sc: 0,
-            div: 0,
             tima: 0,
             tma: 0,
             tac: 0,
@@ -44,6 +43,7 @@ pub struct MMU {
     oam: Box<[Sprite; 40]>,
     interrupts: Interrupts,
     registers: HardwareRegisters,
+    timer_counter: u16,
 }
 
 impl MMU {
@@ -58,6 +58,7 @@ impl MMU {
             oam: sprites,
             interrupts: Interrupts::new(),
             registers: HardwareRegisters::new(),
+            timer_counter: 0,
         }
     }
 
@@ -137,7 +138,10 @@ impl MMU {
             0xFF00 => self.registers.p1 = value,
             0xFF01 => self.registers.sb = value,
             0xFF02 => self.registers.sc = value,
-            0xFF04 => self.registers.div = value,
+            0xFF04 => {
+                // Writing any value to DIV resets the timer counter
+                self.timer_counter = 0;
+            }
             0xFF05 => self.registers.tima = value,
             0xFF06 => self.registers.tma = value,
             0xFF07 => self.registers.tac = value,
@@ -158,7 +162,10 @@ impl MMU {
             0xFF00 => self.registers.p1,
             0xFF01 => self.registers.sb,
             0xFF02 => self.registers.sc,
-            0xFF04 => self.registers.div,
+            0xFF04 => {
+                // DIV is the upper 8 bits of the 16-bit timer counter
+                (self.timer_counter >> 8) as u8
+            }
             0xFF05 => self.registers.tima,
             0xFF06 => self.registers.tma,
             0xFF07 => self.registers.tac,
@@ -187,6 +194,11 @@ impl MMU {
             sprite.tile_number = tile_number;
             sprite.flags = crate::sprite::SpriteFlags::from_byte(flags);
         }
+    }
+
+    /// Update timer registers based on the number of elapsed cycles
+    pub fn tick(&mut self, cycles: u8) {
+        self.timer_counter = self.timer_counter.wrapping_add(cycles as u16);
     }
 
     /// Get a reference to a sprite in OAM (for testing/debugging)
