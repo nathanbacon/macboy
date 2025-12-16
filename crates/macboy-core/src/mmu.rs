@@ -3,6 +3,41 @@ use crate::gpu::VRAM;
 use crate::interrupts::Interrupts;
 use crate::sprite::Sprite;
 
+/// Timer Control (TAC) register at 0xFF07
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TimerControl {
+    /// Timer frequency select (bits 0-1)
+    /// 00: 4096 Hz, 01: 262144 Hz, 10: 65536 Hz, 11: 16384 Hz
+    pub timer_select: u8,
+    /// Timer enable flag (bit 2)
+    /// false = stopped, true = started
+    pub timer_started: bool,
+}
+
+impl TimerControl {
+    pub fn new() -> Self {
+        TimerControl {
+            timer_select: 0,
+            timer_started: false,
+        }
+    }
+
+    pub fn from_byte(value: u8) -> Self {
+        TimerControl {
+            timer_select: value & 0b11,
+            timer_started: (value & 0b100) != 0,
+        }
+    }
+
+    pub fn to_byte(&self) -> u8 {
+        let mut value = self.timer_select & 0b11;
+        if self.timer_started {
+            value |= 0b100;
+        }
+        value
+    }
+}
+
 /// Hardware registers in the 0xFF00-0xFF7F range
 pub struct HardwareRegisters {
     pub p1: u8,      // 0xFF00 - Joypad
@@ -11,7 +46,7 @@ pub struct HardwareRegisters {
     // div (0xFF04) is computed from timer_counter, not stored
     pub tima: u8,    // 0xFF05 - Timer counter
     pub tma: u8,     // 0xFF06 - Timer modulo
-    pub tac: u8,     // 0xFF07 - Timer control
+    pub tac: TimerControl, // 0xFF07 - Timer control
     pub key1: u8,    // 0xFF4D - Speed switch (GBC)
     pub vbk: u8,     // 0xFF4F - VRAM bank (GBC)
     pub rp: u8,      // 0xFF56 - Infrared port (GBC)
@@ -26,7 +61,7 @@ impl HardwareRegisters {
             sc: 0,
             tima: 0,
             tma: 0,
-            tac: 0,
+            tac: TimerControl::new(),
             key1: 0,
             vbk: 0,
             rp: 0,
@@ -144,7 +179,7 @@ impl MMU {
             }
             0xFF05 => self.registers.tima = value,
             0xFF06 => self.registers.tma = value,
-            0xFF07 => self.registers.tac = value,
+            0xFF07 => self.registers.tac = TimerControl::from_byte(value),
             0xFF4D => self.registers.key1 = value,
             0xFF46 => {
                 // DMA
@@ -168,7 +203,7 @@ impl MMU {
             }
             0xFF05 => self.registers.tima,
             0xFF06 => self.registers.tma,
-            0xFF07 => self.registers.tac,
+            0xFF07 => self.registers.tac.to_byte(),
             0xFF4D => self.registers.key1,
             0xFF56 => self.registers.rp,
             0xFF4F => self.registers.vbk,
@@ -358,5 +393,105 @@ mod tests {
         
         let s5 = mmu.get_sprite(5);
         assert!(s5.flags.priority && s5.flags.y_flip && s5.flags.x_flip && s5.flags.palette == 1);
+    }
+
+    #[test]
+    fn test_div_register_starts_at_zero() {
+        let mmu = setup_mmu();
+        assert_eq!(mmu.read(0xFF04), 0);
+    }
+
+    #[test]
+    fn test_div_register_increments_after_256_cycles() {
+        let mut mmu = setup_mmu();
+        
+        // DIV is upper 8 bits of timer_counter, so it increments every 256 cycles
+        assert_eq!(mmu.read(0xFF04), 0);
+        
+        // After 255 cycles, DIV should still be 0
+        mmu.tick(255);
+        assert_eq!(mmu.read(0xFF04), 0);
+        
+        // After 1 more cycle (256 total), DIV should be 1
+        mmu.tick(1);
+        assert_eq!(mmu.read(0xFF04), 1);
+    }
+
+    #[test]
+    fn test_div_register_increments_correctly() {
+        let mut mmu = setup_mmu();
+        
+        // Tick 512 cycles, DIV should be 2
+        mmu.tick(255);
+        mmu.tick(255);
+        mmu.tick(2);
+        assert_eq!(mmu.read(0xFF04), 2);
+        
+        // Tick another 256 cycles, DIV should be 3
+        mmu.tick(128);
+        mmu.tick(128);
+        assert_eq!(mmu.read(0xFF04), 3);
+    }
+
+    #[test]
+    fn test_div_register_wraps_at_255() {
+        let mut mmu = setup_mmu();
+        
+        // Set timer_counter to just below where DIV would wrap
+        // DIV = 255 when timer_counter is 0xFF00-0xFFFF
+        for _ in 0..255 {
+            mmu.tick(255);
+            mmu.tick(1);
+        }
+        assert_eq!(mmu.read(0xFF04), 255);
+        
+        // One more increment should wrap DIV back to 0
+        mmu.tick(255);
+        mmu.tick(1);
+        assert_eq!(mmu.read(0xFF04), 0);
+    }
+
+    #[test]
+    fn test_writing_to_div_resets_timer_counter() {
+        let mut mmu = setup_mmu();
+        
+        // Tick some cycles so DIV is non-zero
+        mmu.tick(255);
+        mmu.tick(255);
+        mmu.tick(255);
+        mmu.tick(255);
+        assert_eq!(mmu.read(0xFF04), 3);
+        
+        // Writing any value to DIV should reset it to 0
+        mmu.write(0xFF04, 0x42);
+        assert_eq!(mmu.read(0xFF04), 0);
+        
+        // Timer should start counting from 0 again
+        mmu.tick(255);
+        mmu.tick(1);
+        assert_eq!(mmu.read(0xFF04), 1);
+    }
+
+    #[test]
+    fn test_writing_any_value_to_div_resets_it() {
+        let mut mmu = setup_mmu();
+        
+        // Get DIV to a known non-zero value
+        mmu.tick(255);
+        mmu.tick(255);
+        assert_eq!(mmu.read(0xFF04), 1);
+        
+        // Writing 0 should reset
+        mmu.write(0xFF04, 0x00);
+        assert_eq!(mmu.read(0xFF04), 0);
+        
+        // Get DIV non-zero again
+        mmu.tick(255);
+        mmu.tick(1);
+        assert_eq!(mmu.read(0xFF04), 1);
+        
+        // Writing 0xFF should also reset
+        mmu.write(0xFF04, 0xFF);
+        assert_eq!(mmu.read(0xFF04), 0);
     }
 }
