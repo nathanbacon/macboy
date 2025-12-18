@@ -1951,7 +1951,7 @@ impl CPU {
 #[cfg(test)]
 mod tests {
 
-    use crate::{cartridge::MBC3, gpu::VRAM};
+    use crate::{mbc::MBC3, gpu::VRAM};
 
     use super::*;
 
@@ -2058,8 +2058,8 @@ mod tests {
     #[test]
     fn test_ld_mem_bc_a() {
         let mut mmu = MMU::new_with_mbc3();
-        mmu.write(0x0000, 0x34);
-        mmu.write(0x0001, 0xA2);
+        mmu.write_rom(0x0000, 0x34);
+        mmu.write_rom(0x0001, 0xA2);
 
         let mut cpu = CPU {
             registers: Registers {
@@ -4115,10 +4115,7 @@ mod tests {
 
     #[test]
     fn test_set_4_hl() {
-        let rom_banks = Box::new([(); 0x80].map(|_| Box::new([0u8; 0x4000])));
-        let mbc3 = MBC3::new(rom_banks);
-        let vram = VRAM::new();
-        let mut mmu = MMU::new(vram, Box::new(mbc3));
+        let mut mmu = MMU::new_with_mbc3();
         mmu.write(0xA234, 0x00);
         let mut cpu = CPU {
             registers: Registers {

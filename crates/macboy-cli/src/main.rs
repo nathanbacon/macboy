@@ -1,5 +1,5 @@
 use macboy_core::utility::ui_state::UIState;
-use macboy_core::{cartridge::MBC3, cpu::CPU, gpu::VRAM, mmu::MMU};
+use macboy_core::{mbc::{MBC3, MBC}, cpu::CPU, gpu::VRAM, mmu::MMU};
 
 use std::env;
 use std::fs::File;
@@ -25,25 +25,14 @@ fn main() {
         }
     };
 
-    let mut buffer = Vec::new();
-    if let Err(error) = file.read_to_end(&mut buffer) {
+    let mut rom_data = Vec::new();
+    if let Err(error) = file.read_to_end(&mut rom_data) {
         eprintln!("Error reading file: {}", error);
         return;
     }
 
-    let mut buffer_offset = 0;
-
-    let rom_banks = buffer
-        .chunks(0x4000)
-        .map(|c| {
-            let mut sized_array = [0u8; 0x4000];
-            sized_array.copy_from_slice(c);
-            Box::new(sized_array)
-        })
-        .collect::<Vec<_>>()
-        .into_boxed_slice();
-
-    let mbc3 = MBC3::new(rom_banks);
+    // Create MBC3 from ROM data (assumes MBC3 for now)
+    let mbc3 = MBC3::from_rom(&rom_data);
     let gpu = VRAM::new();
     let mmu = MMU::new(gpu, Box::new(mbc3));
     let cpu = CPU::new(mmu);

@@ -13,6 +13,7 @@ pub mod gameboy;
 pub mod gpu;
 pub mod interrupts;
 pub mod joypad;
+pub mod mbc;
 pub mod mmu;
 pub mod opcodes;
 pub mod port_mode_registers;

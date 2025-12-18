@@ -1,68 +1,49 @@
+use crate::mmu::{LCDCRegister, PaletteData, STATRegister};
+
 pub enum GpuEvent {
     None,
     LCD,
     VBlank,
 }
 
-pub struct LCDC {
-    lcd_enabled: bool,            // bit 7
-    window_tile_map_select: bool, // bit 6
-    window_display_toggle: bool,  // bit 5
-    bg_window_tile_select: bool,  // bit 4
-    bg_tile_map_select: bool,     // bit 3
-    sprite_size: bool,            // bit 2
-    sprite_display: bool,         // bit 1
-    bg_display: bool,             // bit 0
-}
-
-impl LCDC {
-    pub fn set(&mut self, val: u8) {
-        self.lcd_enabled = (val & 0x80) > 0;
-        self.window_tile_map_select = (val & 0x40) > 0;
-        self.window_display_toggle = (val & 0x20) > 0;
-        self.bg_window_tile_select = (val & 0x10) > 0;
-        self.bg_tile_map_select = (val & 0x08) > 0;
-        self.sprite_size = (val & 0x04) > 0;
-        self.sprite_display = (val & 0x02) > 0;
-        self.bg_display = (val & 0x01) > 0;
-    }
-
-    pub fn get(&self) -> u8 {
-        0u8
-    }
-
-    pub fn new() -> LCDC {
-        LCDC {
-            lcd_enabled: false,
-            window_tile_map_select: false,
-            window_display_toggle: false,
-            bg_window_tile_select: false,
-            bg_tile_map_select: false,
-            sprite_size: false,
-            sprite_display: false,
-            bg_display: false,
-        }
-    }
-}
-
-pub struct STAT {
-    lyc_ly_coincidence: bool,
-}
-
 pub struct VRAM {
-    memory: Box<[u8; 0x2000]>,
+    memory: [Box<[u8; 0x2000]>; 2],
     oam: Box<[u8; 0xA0]>,
-    lcdc: LCDC,
     ticks: u64,
+    /// VRAM Bank Select (GBC only): false = Bank 0, true = Bank 1
+    vbk: bool,
+    // LCD Control Registers
+    pub lcdc: LCDCRegister, // 0xFF40 - LCD Control
+    pub stat: STATRegister, // 0xFF41 - LCD Status
+    pub scy: u8,            // 0xFF42 - Scroll Y
+    pub scx: u8,            // 0xFF43 - Scroll X
+    pub ly: u8,             // 0xFF44 - LCD Y coordinate (read-only)
+    pub lyc: u8,            // 0xFF45 - LY Compare
+    pub bgp: PaletteData,   // 0xFF47 - Background Palette
+    pub obp0: PaletteData,  // 0xFF48 - Object Palette 0
+    pub obp1: PaletteData,  // 0xFF49 - Object Palette 1
+    pub wy: u8,             // 0xFF4A - Window Y Position
+    pub wx: u8,             // 0xFF4B - Window X Position
 }
 
 impl VRAM {
     pub fn new() -> VRAM {
         VRAM {
-            memory: Box::new([0u8; 0x2000]),
+            memory: [Box::new([0u8; 0x2000]), Box::new([0u8; 0x2000])],
             oam: Box::new([0u8; 0xA0]),
             ticks: 0,
-            lcdc: LCDC::new(),
+            vbk: false,
+            lcdc: LCDCRegister::new(),
+            stat: STATRegister::new(),
+            scy: 0,
+            scx: 0,
+            ly: 0,
+            lyc: 0,
+            bgp: PaletteData::new(),
+            obp0: PaletteData::new(),
+            obp1: PaletteData::new(),
+            wy: 0,
+            wx: 0,
         }
     }
 
@@ -73,15 +54,33 @@ impl VRAM {
 
     pub fn read(&self, address: usize) -> u8 {
         let address = address & 0x1FFF;
-        self.memory[address]
+        let bank = if self.vbk { 1 } else { 0 };
+        self.memory[bank][address]
     }
 
     pub fn write(&mut self, address: usize, value: u8) {
         let address = address & 0x1FFF;
-        self.memory[address] = value;
+        let bank = if self.vbk { 1 } else { 0 };
+        self.memory[bank][address] = value;
     }
 
     pub fn subscript(&mut self, index: usize) -> &mut u8 {
-        &mut self.memory[index]
+        let bank = if self.vbk { 1 } else { 0 };
+        &mut self.memory[bank][index]
+    }
+
+    /// Set VRAM bank select (GBC only)
+    /// Bit 0: Bank selection (0 = Bank 0, 1 = Bank 1)
+    pub fn set_vbk(&mut self, value: u8) {
+        self.vbk = (value & 0x01) != 0;
+    }
+
+    /// Get VRAM bank select register
+    pub fn get_vbk(&self) -> u8 {
+        if self.vbk {
+            0x01
+        } else {
+            0x00
+        }
     }
 }

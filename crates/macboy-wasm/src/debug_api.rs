@@ -1,5 +1,5 @@
 // debug_api.rs - WebAssembly debug interface for the GameBoy emulator
-use macboy_core::{cartridge::MBC3, cpu::CPU, gpu::VRAM, mmu::MMU};
+use macboy_core::{mbc::{MBC, MBC3}, cpu::CPU, gpu::VRAM, mmu::MMU};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
