@@ -39,6 +39,66 @@
 				"$rustc"
 			],
 			"group": "test"
+		},
+		{
+			"label": "Start WASM Debugger Dev Server",
+			"type": "shell",
+			"command": "npm run dev",
+			"options": {
+				"cwd": "${workspaceFolder}/web/debugger"
+			},
+			"isBackground": true,
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^.*$",
+					"file": 1,
+					"location": 2,
+					"message": 3
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "VITE.*preparing",
+					"endsPattern": "Local:.*http://localhost:5173"
+				}
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "dedicated",
+				"showReuseMessage": true,
+				"clear": false
+			}
+		},
+		{
+			"label": "Build WASM (Dev)",
+			"type": "shell",
+			"command": "./scripts/build-wasm-dev.sh",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Run Playwright Tests",
+			"type": "shell",
+			"command": "npm run test:e2e",
+			"options": {
+				"cwd": "${workspaceFolder}/web/debugger"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "shared"
+			}
 		}
 	],
 	"inputs": [
