@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>WASM Test</title>
+</head>
+<body>
+    <div id="test-result"></div>
+    <script type="module">
+        // This will be used by Playwright tests
+        window.testReady = false;
+        window.testError = null;
+        
+        async function initWasm() {
+            try {
+                const wasm = await import('/pkg/macboy_wasm.js');
+                await wasm.default();
+                window.GameBoyDebugger = wasm.GameBoyDebugger;
+                window.testReady = true;
+                document.getElementById('test-result').textContent = 'WASM Ready';
+            } catch (error) {
+                window.testError = error.message;
+                document.getElementById('test-result').textContent = 'Error: ' + error.message;
+            }
+        }
+        
+        initWasm();
+    </script>
+</body>
+</html>

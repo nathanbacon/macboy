@@ -16,6 +16,7 @@ pub mod joypad;
 pub mod mbc;
 pub mod mmu;
 pub mod opcodes;
+pub mod platform_time;
 pub mod port_mode_registers;
 pub mod registers;
 pub mod run_loop;

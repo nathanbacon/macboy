@@ -13,11 +13,11 @@ cd ../..
 echo "📦 WASM package built successfully in pkg/"
 echo "💡 You can now use this in your web application"
 
-# Optional: Copy to a specific location if you have a React app
-if [ -d "web/debugger/src" ]; then
-    echo "📋 Copying WASM files to React app..."
-    mkdir -p web/debugger/src/wasm
-    cp pkg/* web/debugger/src/wasm/ 2>/dev/null || echo "⚠️  React app not found, skipping copy"
+# Copy to React debugger app if it exists
+if [ -d "web/debugger/public/wasm" ]; then
+    echo "📋 Copying WASM files to React debugger..."
+    cp pkg/macboy_wasm* web/debugger/public/wasm/
+    echo "✅ WASM files copied to web/debugger/public/wasm/"
 fi
 
 echo "✅ Build complete!"

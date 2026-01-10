@@ -57,6 +57,7 @@ impl CPU {
         self.ticks = 0;
         let pc = self.registers.pc;
         let byte_code = self.read_mem(pc);
+        self.registers.pc += 1; // Advance PC past the opcode before executing
         self.call(byte_code);
         self.ticks
     }

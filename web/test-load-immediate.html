@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WASM Load Immediate Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .test {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #333;
+            background: #252526;
+        }
+        .test.pass { border-color: #4ec9b0; }
+        .test.fail { border-color: #f48771; }
+        .pass .status { color: #4ec9b0; }
+        .fail .status { color: #f48771; }
+        h1 { color: #4ec9b0; }
+        h2 { color: #569cd6; }
+        code { color: #ce9178; }
+    </style>
+</head>
+<body>
+    <h1>🎮 WASM Load Immediate Instruction Test</h1>
+    <p>This test loads and executes a <code>LD A, $42</code> instruction at address 0x0100</p>
+    
+    <div id="results"></div>
+
+    <script type="module">
+        import init, { GameBoyDebugger } from '../pkg/macboy_wasm.js';
+
+        const results = document.getElementById('results');
+
+        function addTest(name, pass, message) {
+            const div = document.createElement('div');
+            div.className = `test ${pass ? 'pass' : 'fail'}`;
+            div.innerHTML = `
+                <strong class="status">${pass ? '✓' : '✗'} ${name}</strong><br>
+                ${message}
+            `;
+            results.appendChild(div);
+            return pass;
+        }
+
+        async function runTests() {
+            try {
+                // Initialize WASM
+                await init();
+                addTest('WASM Initialization', true, 'WASM module loaded successfully');
+
+                // Create debugger
+                const gbDebugger = new GameBoyDebugger();
+                addTest('Debugger Creation', true, 'GameBoy debugger instance created');
+
+                // Load LD A, $42 instruction
+                // Opcode: 0x3E (LD A, n), immediate value: 0x42
+                const bytesLoaded = gbDebugger.load_hex_string('3E 42', 0x0100);
+                addTest('Load Instruction', bytesLoaded === 2, 
+                    `Loaded ${bytesLoaded} bytes at 0x0100`);
+
+                // Check initial register state
+                const regsBefore = gbDebugger.get_registers();
+                addTest('Initial A Register', regsBefore.a === 0,
+                    `A = 0x${regsBefore.a.toString(16).padStart(2, '0')}`);
+
+                // Execute the instruction
+                const result = gbDebugger.step();
+                addTest('Execute Step', true,
+                    `PC: 0x${result.pc_before.toString(16)} → 0x${result.pc_after.toString(16)}, ` +
+                    `Cycles: ${result.cycles}, ` +
+                    `Instruction: ${result.mnemonic}`);
+
+                // Verify execution results
+                let allPass = true;
+                allPass &= addTest('PC Advance', result.pc_after === 0x0102,
+                    `PC should be 0x0102, got 0x${result.pc_after.toString(16)}`);
+                
+                allPass &= addTest('Cycles', result.cycles === 8,
+                    `LD A, n should take 8 cycles, got ${result.cycles}`);
+
+                // Check final register state
+                const regsAfter = gbDebugger.get_registers();
+                allPass &= addTest('A Register After Execution', regsAfter.a === 0x42,
+                    `A should be 0x42, got 0x${regsAfter.a.toString(16)}`);
+
+                // Test multiple instructions
+                const gbDebugger2 = new GameBoyDebugger();
+                gbDebugger2.load_hex_string('3E 42 06 10 0E 20', 0x0100);
+                
+                gbDebugger2.step(); // LD A, $42
+                gbDebugger2.step(); // LD B, $10
+                gbDebugger2.step(); // LD C, $20
+                
+                const finalRegs = gbDebugger2.get_registers();
+                allPass &= addTest('Multiple Instructions', 
+                    finalRegs.a === 0x42 && finalRegs.b === 0x10 && finalRegs.c === 0x20,
+                    `A=0x${finalRegs.a.toString(16)}, B=0x${finalRegs.b.toString(16)}, C=0x${finalRegs.c.toString(16)}`);
+
+                // Overall result
+                const summary = document.createElement('div');
+                summary.style.cssText = 'margin-top: 20px; padding: 15px; font-size: 18px;';
+                summary.innerHTML = allPass 
+                    ? '<h2 style="color: #4ec9b0;">✓ All tests passed!</h2>'
+                    : '<h2 style="color: #f48771;">✗ Some tests failed</h2>';
+                results.appendChild(summary);
+
+            } catch (error) {
+                addTest('Test Suite', false, `Error: ${error.message}`);
+            }
+        }
+
+        runTests();
+    </script>
+</body>
+</html>

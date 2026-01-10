@@ -1,0 +1,10 @@
+# Dependencies
+node_modules
+package-lock.json
+
+# Build output
+dist
+
+# WASM files (copied from pkg/)
+public/wasm/*
+!public/wasm/.gitkeep

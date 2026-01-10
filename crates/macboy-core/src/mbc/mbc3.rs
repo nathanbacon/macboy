@@ -1,5 +1,5 @@
 use super::{MBC, ReadableMemory, WritableMemory};
-use std::time::SystemTime;
+use crate::platform_time::{self, Time};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RTCRegister {
@@ -31,7 +31,7 @@ impl RTCRegister {
 #[derive(Debug, Clone)]
 pub struct RTCRegisters {
     /// Timestamp when RTC was started/initialized
-    pub start_timestamp: SystemTime,
+    pub start_timestamp: Time,
     /// RTC Seconds (0-59)
     pub seconds: u8,
     /// RTC Minutes (0-59)
@@ -51,7 +51,7 @@ pub struct RTCRegisters {
 impl RTCRegisters {
     pub fn new() -> Self {
         RTCRegisters {
-            start_timestamp: SystemTime::now(),
+            start_timestamp: platform_time::now(),
             seconds: 0,
             minutes: 0,
             hours: 0,
@@ -90,7 +90,7 @@ impl RTCRegisters {
     /// Calculate total elapsed seconds from the start_timestamp
     /// This derives the elapsed time directly from the timestamp, not from register fields
     pub fn get_elapsed_seconds(&self) -> u64 {
-        if let Ok(elapsed) = SystemTime::now().duration_since(self.start_timestamp) {
+        if let Ok(elapsed) = platform_time::now().duration_since(self.start_timestamp) {
             elapsed.as_secs()
         } else {
             0
@@ -149,7 +149,7 @@ impl RTCRegisters {
         use std::time::Duration;
         
         let elapsed = Duration::from_secs(elapsed_seconds);
-        self.start_timestamp = SystemTime::now() - elapsed;
+        self.start_timestamp = platform_time::now() - elapsed;
     }
 
     /// Calculate updated elapsed seconds after writing a new value to a specific RTC register
@@ -217,7 +217,7 @@ impl MBC3 {
 
     /// Calculate current RTC register value on-the-fly from timestamp
     fn get_current_rtc_value(&self, register: RTCRegister) -> u8 {
-        if let Ok(elapsed) = SystemTime::now().duration_since(self.rtc.start_timestamp) {
+        if let Ok(elapsed) = platform_time::now().duration_since(self.rtc.start_timestamp) {
             let total_seconds = elapsed.as_secs();
             
             match register {
@@ -262,7 +262,7 @@ impl MBC3 {
         
         self.rtc_latched = true;
         
-        if let Ok(elapsed) = SystemTime::now().duration_since(self.rtc.start_timestamp) {
+        if let Ok(elapsed) = platform_time::now().duration_since(self.rtc.start_timestamp) {
             let total_seconds = elapsed.as_secs();
             
             // Calculate time components
@@ -977,7 +977,7 @@ mod tests {
             
             // Manually set the start timestamp to a fixed point in the past
             let elapsed = Duration::from_secs(total_seconds);
-            mbc3.rtc.start_timestamp = SystemTime::now() - elapsed;
+            mbc3.rtc.start_timestamp = platform_time::now() - elapsed;
             
             // Latch the RTC (this converts timestamp to register values)
             mbc3.write(0x6000, 0x01);
@@ -1015,7 +1015,7 @@ mod tests {
         // Set timestamp to a known elapsed time (e.g., 10 days, 5 hours, 30 minutes, 45 seconds)
         let elapsed_seconds = 10 * 86400 + 5 * 3600 + 30 * 60 + 45;
         let elapsed = Duration::from_secs(elapsed_seconds);
-        mbc3.rtc.start_timestamp = SystemTime::now() - elapsed;
+        mbc3.rtc.start_timestamp = platform_time::now() - elapsed;
         
         // Enable RTC
         mbc3.write(0x0000, 0x0A);
@@ -1051,7 +1051,7 @@ mod tests {
         // Set timestamp to a known elapsed time
         let elapsed_seconds = 50 * 86400 + 12 * 3600 + 45 * 60 + 30; // 50 days, 12h, 45m, 30s
         let elapsed = Duration::from_secs(elapsed_seconds);
-        mbc3.rtc.start_timestamp = SystemTime::now() - elapsed;
+        mbc3.rtc.start_timestamp = platform_time::now() - elapsed;
         
         // Enable RTC and latch
         mbc3.write(0x0000, 0x0A);
@@ -1077,7 +1077,7 @@ mod tests {
         
         // Set timestamp to a known elapsed time
         let expected_seconds = 12345u64;
-        rtc.start_timestamp = SystemTime::now() - Duration::from_secs(expected_seconds);
+        rtc.start_timestamp = platform_time::now() - Duration::from_secs(expected_seconds);
         
         // get_elapsed_seconds should derive from timestamp
         let elapsed = rtc.get_elapsed_seconds();
@@ -1094,7 +1094,7 @@ mod tests {
         
         // Set timestamp to 10 days, 5 hours, 30 minutes, 45 seconds
         let elapsed_seconds = 10 * 86400 + 5 * 3600 + 30 * 60 + 45;
-        rtc.start_timestamp = SystemTime::now() - Duration::from_secs(elapsed_seconds);
+        rtc.start_timestamp = platform_time::now() - Duration::from_secs(elapsed_seconds);
         
         // Sync registers from timestamp
         rtc.sync_registers_from_timestamp();
@@ -1115,7 +1115,7 @@ mod tests {
         
         // Start with 10 days, 5 hours, 30 minutes, 45 seconds elapsed
         let initial_seconds = 10 * 86400 + 5 * 3600 + 30 * 60 + 45;
-        rtc.start_timestamp = SystemTime::now() - Duration::from_secs(initial_seconds);
+        rtc.start_timestamp = platform_time::now() - Duration::from_secs(initial_seconds);
         
         // Workflow for writing to a register:
         // 1. Sync registers from timestamp (get current values)
@@ -1151,7 +1151,7 @@ mod tests {
         rtc.update_timestamp_from_registers();
         
         // Now when we calculate elapsed time from the timestamp, it should match
-        if let Ok(elapsed) = SystemTime::now().duration_since(rtc.start_timestamp) {
+        if let Ok(elapsed) = platform_time::now().duration_since(rtc.start_timestamp) {
             let total_seconds = elapsed.as_secs();
             let expected = 10 * 86400 + 12 * 3600 + 30 * 60 + 45;
             
@@ -1179,7 +1179,7 @@ mod tests {
         rtc.update_timestamp_from_registers();
         
         // Verify the timestamp now reflects 42 seconds elapsed
-        if let Ok(elapsed) = SystemTime::now().duration_since(rtc.start_timestamp) {
+        if let Ok(elapsed) = platform_time::now().duration_since(rtc.start_timestamp) {
             let total_seconds = elapsed.as_secs();
             assert!((total_seconds as i64 - 42).abs() <= 1);
         } else {
@@ -1214,7 +1214,7 @@ mod tests {
         
         // Verify final timestamp
         let expected = 5 * 86400 + 3 * 3600 + 15 * 60 + 30;
-        if let Ok(elapsed) = SystemTime::now().duration_since(rtc.start_timestamp) {
+        if let Ok(elapsed) = platform_time::now().duration_since(rtc.start_timestamp) {
             let total_seconds = elapsed.as_secs();
             assert!((total_seconds as i64 - expected as i64).abs() <= 1);
         } else {
@@ -1238,7 +1238,7 @@ mod tests {
         rtc.update_timestamp_from_registers();
         
         // Verify
-        if let Ok(elapsed) = SystemTime::now().duration_since(rtc.start_timestamp) {
+        if let Ok(elapsed) = platform_time::now().duration_since(rtc.start_timestamp) {
             let total_seconds = elapsed.as_secs();
             let expected = 300 * 86400;
             assert!((total_seconds as i64 - expected as i64).abs() <= 1);
