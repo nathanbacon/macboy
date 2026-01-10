@@ -3,6 +3,9 @@ set -e
 
 echo "🔨 Building WebAssembly for development..."
 
+# Ensure we're using rustup's toolchain, not Homebrew's rust
+export PATH="$HOME/.cargo/bin:$PATH"
+
 # Build WASM package from the macboy-wasm crate
 cd crates/macboy-wasm
 wasm-pack build --target web --dev --out-dir ../../pkg

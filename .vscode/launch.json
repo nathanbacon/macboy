@@ -9,6 +9,7 @@
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:5173",
+      "urlFilter": "http://localhost:517*",
       "webRoot": "${workspaceFolder}/web/debugger",
       "preLaunchTask": "Start WASM Debugger Dev Server",
       "sourceMaps": true,

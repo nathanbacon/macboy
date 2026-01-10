@@ -713,7 +713,10 @@ impl CPU {
             }};
             (LD $dest:ident, $src:ident) => {{
                 fn eval(cpu: &mut CPU) {
-                    cpu.registers.$dest = cpu.registers.$src;
+                    #[allow(clippy::self_assignment)]
+                    {
+                        cpu.registers.$dest = cpu.registers.$src;
+                    }
                 }
                 eval
             }};

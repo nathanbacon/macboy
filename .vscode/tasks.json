@@ -58,7 +58,7 @@
 				"background": {
 					"activeOnStart": true,
 					"beginsPattern": "VITE.*preparing",
-					"endsPattern": "Local:.*http://localhost:5173"
+					"endsPattern": "(Local|Port).*http://localhost"
 				}
 			},
 			"presentation": {
