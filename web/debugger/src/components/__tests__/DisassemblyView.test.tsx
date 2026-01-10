@@ -6,10 +6,10 @@ import type { DisassembledInstruction } from '../../types/emulator';
 
 describe('DisassemblyView', () => {
   const mockInstructions: DisassembledInstruction[] = [
-    { address: 0x0100, mnemonic: 'NOP', operands: '', bytes: [0x00], length: 1 },
-    { address: 0x0101, mnemonic: 'LD', operands: 'BC, $1234', bytes: [0x01, 0x34, 0x12], length: 3 },
-    { address: 0x0104, mnemonic: 'INC', operands: 'B', bytes: [0x04], length: 1 },
-    { address: 0x0105, mnemonic: 'JR', operands: 'NZ, $10', bytes: [0x20, 0x10], length: 2 },
+    { address: 0x0100, opcode: 0x00, mnemonic: 'NOP', operands: '', bytes: [0x00], cycles: 4 },
+    { address: 0x0101, opcode: 0x01, mnemonic: 'LD', operands: 'BC, $1234', bytes: [0x01, 0x34, 0x12], cycles: 12 },
+    { address: 0x0104, opcode: 0x04, mnemonic: 'INC', operands: 'B', bytes: [0x04], cycles: 4 },
+    { address: 0x0105, opcode: 0x20, mnemonic: 'JR', operands: 'NZ, $10', bytes: [0x20, 0x10], cycles: 12 },
   ];
 
   const defaultProps = {

@@ -44,13 +44,13 @@ export interface DisassembledInstruction {
   opcode: number;
   mnemonic: string;
   operands: string;
-  bytes: number;
+  bytes: number[];
   cycles: number;
 }
 
 export interface MemoryRegion {
   start_address: number;
-  data: Uint8Array;
+  data: number[];
 }
 
 export interface CartridgeInfo {
@@ -78,6 +78,6 @@ export interface GameBoyDebuggerWasm {
   add_breakpoint(address: number): boolean;
   remove_breakpoint(address: number): boolean;
   clear_breakpoints(): void;
-  get_breakpoints(): Uint16Array;
+  get_breakpoints(): number[];
   get_current_instruction(): DisassembledInstruction;
 }
