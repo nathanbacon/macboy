@@ -24,7 +24,7 @@ macro_rules! console_log {
 
 #[cfg(not(target_arch = "wasm32"))]
 macro_rules! console_log {
-    ($($t:tt)*) => {}
+    ($($t:tt)*) => {};
 }
 
 /// Register state that can be serialized to JavaScript
@@ -528,17 +528,17 @@ mod tests {
     fn create_debugger() -> GameBoyDebugger {
         use macboy_core::{cartridge::MBC, cpu::CPU, gpu::VRAM, mbc::MBC3, mmu::MMU};
         use std::collections::HashSet;
-        
+
         // Create a minimal ROM for testing
         let mut rom = vec![0; 32768];
         rom[0x0100] = 0x00; // NOP
         rom[0x0134..0x0143].copy_from_slice(b"TEST ROM\0\0\0\0\0\0\0");
-        
+
         let mbc3 = MBC3::from_rom(&rom);
         let gpu = VRAM::new();
         let mmu = MMU::new(gpu, Box::new(mbc3));
         let cpu = CPU::new(mmu);
-        
+
         GameBoyDebugger {
             cpu,
             breakpoints: HashSet::new(),
