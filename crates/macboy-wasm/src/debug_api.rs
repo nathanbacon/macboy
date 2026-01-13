@@ -9,15 +9,22 @@ use macboy_core::{
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
-// Import console.log for debugging
+// Import console.log for debugging (WASM only)
 #[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
     fn log(s: &str);
 }
 
+// Conditional logging macro - only logs in WASM builds
+#[cfg(target_arch = "wasm32")]
 macro_rules! console_log {
     ($($t:tt)*) => (log(&format_args!($($t)*).to_string()))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+macro_rules! console_log {
+    ($($t:tt)*) => {}
 }
 
 /// Register state that can be serialized to JavaScript
@@ -511,9 +518,37 @@ impl GameBoyDebugger {
 mod tests {
     use super::*;
 
+    // Helper to create debugger - only works on WASM target
+    #[cfg(target_arch = "wasm32")]
+    fn create_debugger() -> GameBoyDebugger {
+        GameBoyDebugger::new().unwrap()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn create_debugger() -> GameBoyDebugger {
+        use macboy_core::{cartridge::MBC, cpu::CPU, gpu::VRAM, mbc::MBC3, mmu::MMU};
+        use std::collections::HashSet;
+        
+        // Create a minimal ROM for testing
+        let mut rom = vec![0; 32768];
+        rom[0x0100] = 0x00; // NOP
+        rom[0x0134..0x0143].copy_from_slice(b"TEST ROM\0\0\0\0\0\0\0");
+        
+        let mbc3 = MBC3::from_rom(&rom);
+        let gpu = VRAM::new();
+        let mmu = MMU::new(gpu, Box::new(mbc3));
+        let cpu = CPU::new(mmu);
+        
+        GameBoyDebugger {
+            cpu,
+            breakpoints: HashSet::new(),
+            is_running: false,
+        }
+    }
+
     #[test]
     fn test_load_hex_string_valid() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         let result = debugger.load_hex_string("3E 42 06 10", Some(0x0100));
         assert!(result.is_ok());
@@ -531,7 +566,7 @@ mod tests {
 
     #[test]
     fn test_load_hex_string_invalid() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         let result = debugger.load_hex_string("ZZ 42", Some(0x0100));
         assert!(result.is_err());
@@ -539,7 +574,7 @@ mod tests {
 
     #[test]
     fn test_load_hex_string_default_address() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         let result = debugger.load_hex_string("3E 42", None);
         assert!(result.is_ok());
@@ -548,7 +583,7 @@ mod tests {
 
     #[test]
     fn test_load_custom_instructions() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         let bytes = vec![0x3E, 0x42, 0x06, 0x10];
         debugger.load_custom_instructions(&bytes, Some(0x0200));
@@ -559,8 +594,9 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_arch = "wasm32")]
     fn test_run_until_breakpoint_hits_breakpoint() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         // Load simple program: NOP, NOP, HALT
         debugger.load_hex_string("00 00 76", Some(0x0100)).unwrap();
@@ -580,8 +616,9 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_arch = "wasm32")]
     fn test_run_until_breakpoint_reaches_halt() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         // Load program: NOP, HALT
         debugger.load_hex_string("00 76", Some(0x0100)).unwrap();
@@ -597,8 +634,9 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_arch = "wasm32")]
     fn test_run_until_breakpoint_reaches_limit() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         // Load infinite loop: JR -2 (0x18 0xFE)
         debugger.load_hex_string("18 FE", Some(0x0100)).unwrap();
@@ -615,8 +653,9 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_arch = "wasm32")]
     fn test_step_execution() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         // Load NOP instruction
         debugger.load_hex_string("00", Some(0x0100)).unwrap();
@@ -632,7 +671,7 @@ mod tests {
 
     #[test]
     fn test_breakpoint_management() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         // Add breakpoints
         assert!(debugger.add_breakpoint(0x0100));
@@ -660,8 +699,9 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_arch = "wasm32")]
     fn test_register_get_set() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         // Set register
         debugger.set_register("a", 0x42).unwrap();
@@ -676,8 +716,9 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_arch = "wasm32")]
     fn test_memory_read_write() {
-        let mut debugger = GameBoyDebugger::new().unwrap();
+        let mut debugger = create_debugger();
 
         // Write memory
         debugger.set_memory(0x8000, 0xAB).unwrap();
