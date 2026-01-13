@@ -185,7 +185,7 @@ export function useEmulator() {
     }
     const length = end - start + 1;
     const memory = state.emulator.get_memory(start, length);
-    return memory.data;
+    return Array.from(memory.data);
   }, [state.emulator]);
 
   const getMemory = useCallback((address: number, length: number): MemoryRegion | null => {

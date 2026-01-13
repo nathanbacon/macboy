@@ -29,7 +29,10 @@ const mockDebugger = {
     ticks: 0
   })),
   set_register: vi.fn(),
-  get_memory: vi.fn((_addr: number, len: number) => new Uint8Array(len)),
+  get_memory: vi.fn((_addr: number, len: number) => ({ 
+    start_address: _addr,
+    data: new Uint8Array(len) 
+  })),
   set_memory: vi.fn(),
   disassemble: vi.fn((_addr: number, count: number) => Array.from({ length: count }, (_, i) => ({
     address: _addr + i,
@@ -229,7 +232,10 @@ describe('useEmulator', () => {
       
       await waitFor(() => expect(result.current.isLoaded).toBe(true));
       
-      vi.mocked(mockDebugger.get_memory).mockReturnValueOnce(new Uint8Array([0x42]));
+      vi.mocked(mockDebugger.get_memory).mockReturnValueOnce({
+        start_address: 0x0100,
+        data: new Uint8Array([0x42])
+      });
       
       const byte = result.current.readMemory(0x0100);
       
@@ -243,7 +249,10 @@ describe('useEmulator', () => {
       await waitFor(() => expect(result.current.isLoaded).toBe(true));
       
       const mockData = new Uint8Array([0x00, 0x01, 0x02, 0x03]);
-      vi.mocked(mockDebugger.get_memory).mockReturnValueOnce(mockData);
+      vi.mocked(mockDebugger.get_memory).mockReturnValueOnce({
+        start_address: 0x0100,
+        data: mockData
+      });
       
       const range = result.current.readMemoryRange(0x0100, 0x0103);
       
@@ -257,7 +266,10 @@ describe('useEmulator', () => {
       await waitFor(() => expect(result.current.isLoaded).toBe(true));
       
       const mockData = new Uint8Array([0x00, 0x01, 0x02]);
-      vi.mocked(mockDebugger.get_memory).mockReturnValueOnce(mockData);
+      vi.mocked(mockDebugger.get_memory).mockReturnValueOnce({
+        start_address: 0x0100,
+        data: mockData
+      });
       
       const region = result.current.getMemory(0x0100, 3);
       
