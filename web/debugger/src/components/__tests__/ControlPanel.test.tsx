@@ -64,8 +64,8 @@ describe('ControlPanel', () => {
     expect(onPause).toHaveBeenCalledTimes(1);
   });
 
-  it('enables buttons when loaded', () => {
-    render(<ControlPanel {...defaultProps} isLoaded={true} />);
+  it('enables buttons by default', () => {
+    render(<ControlPanel {...defaultProps} />);
     
     const stepButton = screen.getByText('Step').closest('button');
     const runButton = screen.getByText('Run').closest('button');

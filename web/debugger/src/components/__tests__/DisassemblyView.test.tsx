@@ -103,7 +103,7 @@ describe('DisassemblyView', () => {
       40 // count
     );
     
-    const [startAddr] = getDisassembly.mock.calls[0];
+    const [startAddr] = getDisassembly.mock.calls[0] as unknown as [number, number];
     expect(startAddr).toBeLessThanOrEqual(0x0200);
   });
 
@@ -127,7 +127,7 @@ describe('DisassemblyView', () => {
     
     render(<DisassemblyView {...defaultProps} getDisassembly={getDisassembly} currentPC={0x0000} />);
     
-    const [startAddr] = getDisassembly.mock.calls[0];
+    const [startAddr] = getDisassembly.mock.calls[0] as unknown as [number, number];
     expect(startAddr).toBeGreaterThanOrEqual(0);
   });
 
@@ -137,7 +137,7 @@ describe('DisassemblyView', () => {
     render(<DisassemblyView {...defaultProps} getDisassembly={getDisassembly} currentPC={0} />);
     
     // With our fix, should center around 0x0100
-    const [startAddr] = getDisassembly.mock.calls[0];
+    const [startAddr] = getDisassembly.mock.calls[0] as unknown as [number, number];
     expect(startAddr).toBe(0x0100 - 64);
   });
 

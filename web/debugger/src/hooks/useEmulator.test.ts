@@ -29,10 +29,10 @@ const mockDebugger = {
     ticks: 0
   })),
   set_register: vi.fn(),
-  get_memory: vi.fn((addr: number, len: number) => new Uint8Array(len)),
+  get_memory: vi.fn((_addr: number, len: number) => new Uint8Array(len)),
   set_memory: vi.fn(),
-  disassemble: vi.fn((addr: number, count: number) => Array.from({ length: count }, (_, i) => ({
-    address: addr + i,
+  disassemble: vi.fn((_addr: number, count: number) => Array.from({ length: count }, (_, i) => ({
+    address: _addr + i,
     mnemonic: 'NOP',
     operands: '',
     bytes: [0x00],
@@ -130,13 +130,13 @@ describe('useEmulator', () => {
       
       await waitFor(() => expect(result.current.isLoaded).toBe(true));
       
-      const instructions = ['00', '00', '00'];
+      const instructions = new Uint8Array([0x00, 0x00, 0x00]);
       
       act(() => {
         result.current.loadCustomInstructions(instructions);
       });
       
-      expect(mockDebugger.load_custom_instructions).toHaveBeenCalledWith(instructions);
+      expect(mockDebugger.load_custom_instructions).toHaveBeenCalledWith(instructions, undefined);
     });
   });
 

@@ -1,14 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { 
-  GameBoyDebugger, 
+  GameBoyDebuggerWasm, 
   RegisterState, 
-  Instruction,
-  RunResult,
-  MemoryRegion
+  MemoryRegion,
+  DisassembledInstruction
 } from '../types/emulator';
 
 interface EmulatorState {
-  emulator: GameBoyDebugger | null;
+  emulator: GameBoyDebuggerWasm | null;
   isLoaded: boolean;
   isRunning: boolean;
   error: string | null;
@@ -91,11 +90,11 @@ export function useEmulator() {
     state.emulator.load_hex_string(hexString, startAddress);
   }, [state.emulator]);
 
-  const loadCustomInstructions = useCallback((instructions: string[]) => {
+  const loadCustomInstructions = useCallback((instructions: Uint8Array, startAddress?: number) => {
     if (!state.emulator) {
       throw new Error('Debugger not initialized');
     }
-    state.emulator.load_custom_instructions(instructions);
+    state.emulator.load_custom_instructions(instructions, startAddress);
   }, [state.emulator]);
 
   const step = useCallback(() => {
@@ -130,7 +129,8 @@ export function useEmulator() {
         const registers = state.emulator.get_registers();
         setState(prev => ({ ...prev, registers }));
         
-        if (result.stopped) {
+        // Stop if we hit a breakpoint or other stop condition (not just cycle limit)
+        if (typeof result.stop_reason === 'object' || result.stop_reason === 'Halt') {
           setState(prev => ({ ...prev, isRunning: false }));
           runningRef.current = false;
         } else if (runningRef.current) {
@@ -176,7 +176,7 @@ export function useEmulator() {
       throw new Error('Debugger not initialized');
     }
     const memory = state.emulator.get_memory(address, 1);
-    return memory[0];
+    return memory.data[0];
   }, [state.emulator]);
 
   const readMemoryRange = useCallback((start: number, end: number): number[] => {
@@ -185,7 +185,7 @@ export function useEmulator() {
     }
     const length = end - start + 1;
     const memory = state.emulator.get_memory(start, length);
-    return Array.from(memory);
+    return memory.data;
   }, [state.emulator]);
 
   const getMemory = useCallback((address: number, length: number): MemoryRegion | null => {
@@ -195,11 +195,11 @@ export function useEmulator() {
     const data = state.emulator.get_memory(address, length);
     return {
       start_address: address,
-      data: new Uint8Array(data)
+      data: data.data
     };
   }, [state.emulator]);
 
-  const disassembleAt = useCallback((address: number): Instruction => {
+  const disassembleAt = useCallback((address: number): DisassembledInstruction => {
     if (!state.emulator) {
       throw new Error('Debugger not initialized');
     }
@@ -207,7 +207,7 @@ export function useEmulator() {
     return instructions[0];
   }, [state.emulator]);
 
-  const disassembleRange = useCallback((start: number, count: number): Instruction[] => {
+  const disassembleRange = useCallback((start: number, count: number): DisassembledInstruction[] => {
     if (!state.emulator) {
       throw new Error('Debugger not initialized');
     }

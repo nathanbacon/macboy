@@ -78,6 +78,6 @@ export interface GameBoyDebuggerWasm {
   add_breakpoint(address: number): boolean;
   remove_breakpoint(address: number): boolean;
   clear_breakpoints(): void;
-  get_breakpoints(): number[];
+  get_breakpoints(): Uint16Array;
   get_current_instruction(): DisassembledInstruction;
 }

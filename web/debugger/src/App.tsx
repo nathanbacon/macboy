@@ -54,6 +54,12 @@ const ErrorBanner = styled.div`
 export function App() {
   const emulator = useEmulator();
 
+  const handleRomLoad = async (file: File) => {
+    const arrayBuffer = await file.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+    emulator.loadRom(uint8Array);
+  };
+
   if (!emulator.isLoaded) {
     return <div>Loading WASM module...</div>;
   }
@@ -62,7 +68,7 @@ export function App() {
     <AppContainer>
       <Header>
         <RomLoader 
-          onLoad={emulator.loadRom} 
+          onLoad={handleRomLoad} 
           cartridgeInfo={emulator.cartridgeInfo} 
         />
         {emulator.error && <ErrorBanner>{emulator.error}</ErrorBanner>}

@@ -1,10 +1,10 @@
 // debug_api.rs - WebAssembly debug interface for the GameBoy emulator
 use macboy_core::{
-    mbc::{create_mbc_from_rom, MBC, MBC3},
+    cartridge::CartridgeHeader,
     cpu::CPU,
     gpu::VRAM,
+    mbc::{create_mbc_from_rom, MBC, MBC3},
     mmu::MMU,
-    cartridge::CartridgeHeader,
 };
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
@@ -341,7 +341,12 @@ impl GameBoyDebugger {
         let header = CartridgeHeader::parse(rom_data)
             .map_err(|e| JsValue::from_str(&format!("Failed to parse ROM header: {}", e)))?;
 
-        console_log!("ROM: {}, MBC: {:?}, ROM size: {} KB", header.title, header.mbc_type, header.rom_size / 1024);
+        console_log!(
+            "ROM: {}, MBC: {:?}, ROM size: {} KB",
+            header.title,
+            header.mbc_type,
+            header.rom_size / 1024
+        );
 
         // Create the appropriate MBC
         let mbc = create_mbc_from_rom(rom_data, header.mbc_type.clone())
@@ -384,7 +389,11 @@ impl GameBoyDebugger {
 
     /// Parse hex string and load as instructions
     #[wasm_bindgen]
-    pub fn load_hex_string(&mut self, hex: &str, start_address: Option<u16>) -> Result<u16, JsValue> {
+    pub fn load_hex_string(
+        &mut self,
+        hex: &str,
+        start_address: Option<u16>,
+    ) -> Result<u16, JsValue> {
         // Split by whitespace and parse each hex byte
         let bytes: Result<Vec<u8>, _> = hex
             .split_whitespace()
@@ -505,17 +514,17 @@ mod tests {
     #[test]
     fn test_load_hex_string_valid() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         let result = debugger.load_hex_string("3E 42 06 10", Some(0x0100));
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), 4); // 4 bytes loaded
-        
+
         // Verify bytes were written correctly
         assert_eq!(debugger.cpu.mmu.read(0x0100), 0x3E);
         assert_eq!(debugger.cpu.mmu.read(0x0101), 0x42);
         assert_eq!(debugger.cpu.mmu.read(0x0102), 0x06);
         assert_eq!(debugger.cpu.mmu.read(0x0103), 0x10);
-        
+
         // Verify PC was set
         assert_eq!(debugger.cpu.registers.pc, 0x0100);
     }
@@ -523,7 +532,7 @@ mod tests {
     #[test]
     fn test_load_hex_string_invalid() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         let result = debugger.load_hex_string("ZZ 42", Some(0x0100));
         assert!(result.is_err());
     }
@@ -531,7 +540,7 @@ mod tests {
     #[test]
     fn test_load_hex_string_default_address() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         let result = debugger.load_hex_string("3E 42", None);
         assert!(result.is_ok());
         assert_eq!(debugger.cpu.registers.pc, 0x0100); // Default address
@@ -540,10 +549,10 @@ mod tests {
     #[test]
     fn test_load_custom_instructions() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         let bytes = vec![0x3E, 0x42, 0x06, 0x10];
         debugger.load_custom_instructions(&bytes, Some(0x0200));
-        
+
         assert_eq!(debugger.cpu.mmu.read(0x0200), 0x3E);
         assert_eq!(debugger.cpu.mmu.read(0x0201), 0x42);
         assert_eq!(debugger.cpu.registers.pc, 0x0200);
@@ -552,16 +561,16 @@ mod tests {
     #[test]
     fn test_run_until_breakpoint_hits_breakpoint() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Load simple program: NOP, NOP, HALT
         debugger.load_hex_string("00 00 76", Some(0x0100)).unwrap();
-        
+
         // Add breakpoint at second NOP
         debugger.add_breakpoint(0x0101);
-        
+
         let result = debugger.run_until_breakpoint(100).unwrap();
         let result: RunResult = serde_wasm_bindgen::from_value(result).unwrap();
-        
+
         // Should stop at breakpoint
         match result.stop_reason {
             StopReason::Breakpoint { address } => assert_eq!(address, 0x0101),
@@ -573,16 +582,16 @@ mod tests {
     #[test]
     fn test_run_until_breakpoint_reaches_halt() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Load program: NOP, HALT
         debugger.load_hex_string("00 76", Some(0x0100)).unwrap();
-        
+
         let result = debugger.run_until_breakpoint(100).unwrap();
         let result: RunResult = serde_wasm_bindgen::from_value(result).unwrap();
-        
+
         // Should stop at HALT
         match result.stop_reason {
-            StopReason::Halt => {},
+            StopReason::Halt => {}
             _ => panic!("Expected halt stop reason"),
         }
     }
@@ -590,16 +599,16 @@ mod tests {
     #[test]
     fn test_run_until_breakpoint_reaches_limit() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Load infinite loop: JR -2 (0x18 0xFE)
         debugger.load_hex_string("18 FE", Some(0x0100)).unwrap();
-        
+
         let result = debugger.run_until_breakpoint(10).unwrap();
         let result: RunResult = serde_wasm_bindgen::from_value(result).unwrap();
-        
+
         // Should stop at cycle limit
         match result.stop_reason {
-            StopReason::CycleLimit => {},
+            StopReason::CycleLimit => {}
             _ => panic!("Expected cycle limit stop reason"),
         }
         assert_eq!(result.instructions_executed, 10);
@@ -608,14 +617,14 @@ mod tests {
     #[test]
     fn test_step_execution() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Load NOP instruction
         debugger.load_hex_string("00", Some(0x0100)).unwrap();
-        
+
         let pc_before = debugger.cpu.registers.pc;
         let result = debugger.step().unwrap();
         let result: ExecutionResult = serde_wasm_bindgen::from_value(result).unwrap();
-        
+
         assert_eq!(result.pc_before, pc_before);
         assert_eq!(result.pc_after, pc_before + 1); // NOP advances PC by 1
         assert!(result.cycles > 0);
@@ -624,27 +633,27 @@ mod tests {
     #[test]
     fn test_breakpoint_management() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Add breakpoints
         assert!(debugger.add_breakpoint(0x0100));
         assert!(debugger.add_breakpoint(0x0200));
-        
+
         // Adding same breakpoint returns false
         assert!(!debugger.add_breakpoint(0x0100));
-        
+
         // Get breakpoints
         let breakpoints = debugger.get_breakpoints();
         assert_eq!(breakpoints.len(), 2);
         assert!(breakpoints.contains(&0x0100));
         assert!(breakpoints.contains(&0x0200));
-        
+
         // Remove breakpoint
         assert!(debugger.remove_breakpoint(0x0100));
         assert!(!debugger.remove_breakpoint(0x0100)); // Already removed
-        
+
         let breakpoints = debugger.get_breakpoints();
         assert_eq!(breakpoints.len(), 1);
-        
+
         // Clear all
         debugger.clear_breakpoints();
         assert_eq!(debugger.get_breakpoints().len(), 0);
@@ -653,15 +662,15 @@ mod tests {
     #[test]
     fn test_register_get_set() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Set register
         debugger.set_register("a", 0x42).unwrap();
         debugger.set_register("pc", 0x1234).unwrap();
-        
+
         // Get registers
         let regs = debugger.get_registers().unwrap();
         let regs: RegisterState = serde_wasm_bindgen::from_value(regs).unwrap();
-        
+
         assert_eq!(regs.a, 0x42);
         assert_eq!(regs.pc, 0x1234);
     }
@@ -669,15 +678,15 @@ mod tests {
     #[test]
     fn test_memory_read_write() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Write memory
         debugger.set_memory(0x8000, 0xAB).unwrap();
         debugger.set_memory(0x8001, 0xCD).unwrap();
-        
+
         // Read memory
         let mem = debugger.get_memory(0x8000, 4).unwrap();
         let mem: MemoryRegion = serde_wasm_bindgen::from_value(mem).unwrap();
-        
+
         assert_eq!(mem.start_address, 0x8000);
         assert_eq!(mem.data[0], 0xAB);
         assert_eq!(mem.data[1], 0xCD);
@@ -688,25 +697,25 @@ mod tests {
     #[ignore] // This test requires wasm-bindgen-test to run in a browser environment
     fn test_load_immediate_and_execute() {
         let mut debugger = GameBoyDebugger::new().unwrap();
-        
+
         // Load "LD A, $42" instruction at 0x0100
         // Opcode: 0x3E (LD A, n), followed by immediate value 0x42
         debugger.load_hex_string("3E 42", Some(0x0100)).unwrap();
-        
+
         // Verify A register is initially 0
         let regs_before = debugger.get_registers().unwrap();
         let regs_before: RegisterState = serde_wasm_bindgen::from_value(regs_before).unwrap();
         assert_eq!(regs_before.a, 0);
-        
+
         // Execute the instruction
         let result = debugger.step().unwrap();
         let result: ExecutionResult = serde_wasm_bindgen::from_value(result).unwrap();
-        
+
         // Verify execution result
         assert_eq!(result.pc_before, 0x0100);
         assert_eq!(result.pc_after, 0x0102); // LD A, n is 2 bytes
         assert_eq!(result.cycles, 8); // LD A, n takes 8 cycles
-        
+
         // Verify A register now contains 0x42
         let regs_after = debugger.get_registers().unwrap();
         let regs_after: RegisterState = serde_wasm_bindgen::from_value(regs_after).unwrap();

@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { RegisterPanel } from '../RegisterPanel';
 
 describe('RegisterPanel', () => {
+  const mockSetRegister = () => {};
+  
   const mockRegisters = {
     a: 0x12,
     f: 0x80,
@@ -25,7 +27,7 @@ describe('RegisterPanel', () => {
   };
 
   it('renders all register values correctly', () => {
-    render(<RegisterPanel registers={mockRegisters} />);
+    render(<RegisterPanel registers={mockRegisters} onSetRegister={mockSetRegister} />);
     
     expect(screen.getByText('A')).toBeInTheDocument();
     expect(screen.getByText('$12')).toBeInTheDocument();
@@ -40,7 +42,7 @@ describe('RegisterPanel', () => {
   });
 
   it('renders 16-bit register pairs correctly', () => {
-    render(<RegisterPanel registers={mockRegisters} />);
+    render(<RegisterPanel registers={mockRegisters} onSetRegister={mockSetRegister} />);
     
     // The component doesn't show combined BC/DE/HL, just individual registers
     // But we can verify PC and SP which are 16-bit
@@ -51,7 +53,7 @@ describe('RegisterPanel', () => {
   });
 
   it('renders PC and SP correctly', () => {
-    render(<RegisterPanel registers={mockRegisters} />);
+    render(<RegisterPanel registers={mockRegisters} onSetRegister={mockSetRegister} />);
     
     expect(screen.getByText('PC')).toBeInTheDocument();
     expect(screen.getByText('$0150')).toBeInTheDocument();
@@ -60,7 +62,7 @@ describe('RegisterPanel', () => {
   });
 
   it('renders flags correctly when set', () => {
-    render(<RegisterPanel registers={mockRegisters} />);
+    render(<RegisterPanel registers={mockRegisters} onSetRegister={mockSetRegister} />);
     
     // All flag elements should be present
     expect(screen.getByText('Z')).toBeInTheDocument();
@@ -82,7 +84,7 @@ describe('RegisterPanel', () => {
         carry: false,
       }
     };
-    render(<RegisterPanel registers={noFlagsRegisters} />);
+    render(<RegisterPanel registers={noFlagsRegisters} onSetRegister={mockSetRegister} />);
     
     // Flags should still be rendered, just not active
     expect(screen.getByText('Z')).toBeInTheDocument();
@@ -94,14 +96,14 @@ describe('RegisterPanel', () => {
   });
 
   it('renders cycles count', () => {
-    render(<RegisterPanel registers={mockRegisters} />);
+    render(<RegisterPanel registers={mockRegisters} onSetRegister={mockSetRegister} />);
     
     expect(screen.getByText('Cycles')).toBeInTheDocument();
     expect(screen.getByText('1234')).toBeInTheDocument();
   });
 
   it('renders null when no registers provided', () => {
-    const { container } = render(<RegisterPanel registers={null} />);
+    const { container } = render(<RegisterPanel registers={null} onSetRegister={mockSetRegister} />);
     
     expect(container.firstChild).toBeNull();
   });
