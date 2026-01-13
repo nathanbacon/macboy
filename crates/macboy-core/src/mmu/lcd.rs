@@ -40,15 +40,16 @@ impl Default for LCDCRegister {
 
 impl LCDCRegister {
     pub fn new() -> Self {
+        // Initial value: $91 = 0b10010001
         LCDCRegister {
-            lcd_enable: false,
-            window_tile_map: false,
-            window_enable: false,
-            bg_window_tile_data: false,
-            bg_tile_map: false,
-            obj_size: false,
-            obj_enable: false,
-            bg_window_enable: false,
+            lcd_enable: true,              // bit 7 = 1
+            window_tile_map: false,        // bit 6 = 0
+            window_enable: false,          // bit 5 = 0
+            bg_window_tile_data: true,     // bit 4 = 1 (8000-8FFF)
+            bg_tile_map: false,            // bit 3 = 0
+            obj_size: false,               // bit 2 = 0 (8x8)
+            obj_enable: false,             // bit 1 = 0
+            bg_window_enable: true,        // bit 0 = 1
         }
     }
 

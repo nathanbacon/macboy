@@ -40,13 +40,13 @@ impl Registers {
     pub fn new() -> Registers {
         Registers {
             a: 0x01,
-            f: 0x00,
+            f: 0xB0, // Flags: Z=1, N=0, H=1, C=0
             b: 0x00,
             c: 0x13,
             d: 0x00,
-            e: 0xd8,
+            e: 0xD8,
             h: 0x01,
-            l: 0x4d,
+            l: 0x4D,
             s: 0xFF,
             p: 0xFE,
             sp: 0xFFFE,

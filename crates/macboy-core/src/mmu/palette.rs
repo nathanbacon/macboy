@@ -23,6 +23,12 @@ impl PaletteData {
         }
     }
 
+    pub fn with_value(value: u8) -> Self {
+        let mut palette = Self::new();
+        palette.from_byte(value);
+        palette
+    }
+
     pub fn to_byte(&self) -> u8 {
         (self.dot_0 & 0b11)
             | ((self.dot_1 & 0b11) << 2)

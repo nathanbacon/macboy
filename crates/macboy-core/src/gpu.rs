@@ -39,17 +39,17 @@ impl VRAM {
             oam: Box::new([0u8; 0xA0]),
             ticks: 0,
             vbk: false,
-            lcdc: LCDCRegister::new(),
+            lcdc: LCDCRegister::new(),  // $FF40 = $91
             stat: STATRegister::new(),
-            scy: 0,
-            scx: 0,
+            scy: 0x00,   // $FF42 - Scroll Y
+            scx: 0x00,   // $FF43 - Scroll X
             ly: 0,
-            lyc: 0,
-            bgp: PaletteData::new(),
-            obp0: PaletteData::new(),
-            obp1: PaletteData::new(),
-            wy: 0,
-            wx: 0,
+            lyc: 0x00,   // $FF45 - LY Compare
+            bgp: PaletteData::with_value(0xFC),   // $FF47 - Background Palette
+            obp0: PaletteData::with_value(0xFF),  // $FF48 - Object Palette 0
+            obp1: PaletteData::with_value(0xFF),  // $FF49 - Object Palette 1
+            wy: 0x00,    // $FF4A - Window Y Position
+            wx: 0x00,    // $FF4B - Window X Position
         }
     }
 
