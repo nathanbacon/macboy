@@ -12,6 +12,12 @@ pub struct Interrupts {
     joypad_enabled: bool,
 }
 
+impl Default for Interrupts {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Interrupts {
     pub fn new() -> Interrupts {
         Interrupts {

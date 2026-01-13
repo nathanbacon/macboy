@@ -35,7 +35,7 @@ fn main() {
     let mbc3 = MBC3::from_rom(&rom_data);
     let gpu = VRAM::new();
     let mmu = MMU::new(gpu, Box::new(mbc3));
-    let cpu = CPU::new(mmu);
+    let _cpu = CPU::new(mmu);
 
-    let (tx, rx) = mpsc::channel::<UIState>();
+    let (_tx, _rx) = mpsc::channel::<UIState>();
 }

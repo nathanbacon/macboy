@@ -54,6 +54,12 @@ pub struct Sprite {
     pub flags: SpriteFlags, // 0xFE03 (upper nibble)
 }
 
+impl Default for Sprite {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Sprite {
     pub fn new() -> Sprite {
         Sprite {

@@ -3,7 +3,7 @@ use macboy_core::{
     cartridge::CartridgeHeader,
     cpu::CPU,
     gpu::VRAM,
-    mbc::{create_mbc_from_rom, MBC, MBC3},
+    mbc::{create_mbc_from_rom, MBC3},
     mmu::MMU,
 };
 use serde::{Deserialize, Serialize};
@@ -17,7 +17,7 @@ extern "C" {
 }
 
 macro_rules! console_log {
-    ($($t:tt)*) => (unsafe { log(&format_args!($($t)*).to_string()) })
+    ($($t:tt)*) => (log(&format_args!($($t)*).to_string()))
 }
 
 /// Register state that can be serialized to JavaScript
@@ -302,7 +302,7 @@ impl GameBoyDebugger {
         console_log!("Loading test program");
 
         // Simple test program: Load 0x42 into A, then halt
-        let test_program = vec![
+        let test_program = [
             0x3E, 0x42, // LD A, 0x42
             0x06, 0x10, // LD B, 0x10
             0x80, // ADD A, B  (A = 0x42 + 0x10 = 0x52)

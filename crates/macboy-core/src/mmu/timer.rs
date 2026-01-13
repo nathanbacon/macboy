@@ -9,6 +9,12 @@ pub struct TimerControl {
     pub timer_started: bool,
 }
 
+impl Default for TimerControl {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl TimerControl {
     pub fn new() -> Self {
         TimerControl {

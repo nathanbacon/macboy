@@ -9,6 +9,12 @@ pub struct UIState {
     select: bool,
 }
 
+impl Default for UIState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl UIState {
     pub fn new() -> UIState {
         UIState {

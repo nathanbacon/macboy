@@ -48,6 +48,12 @@ pub struct RTCRegisters {
     pub carry: bool,
 }
 
+impl Default for RTCRegisters {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RTCRegisters {
     pub fn new() -> Self {
         RTCRegisters {
@@ -331,7 +337,7 @@ impl ReadableMemory for MBC3 {
             0x4000..=0x7FFF => {
                 let bank_select = self.rom_bank_select as usize;
                 let physical_address = address & 0x3FFF;
-                return self.rom_banks[bank_select][physical_address];
+                self.rom_banks[bank_select][physical_address]
             }
             0xA000..=0xBFFF => {
                 match self.rtc_register_select {
@@ -1097,7 +1103,7 @@ mod tests {
         assert_eq!(mbc3.rtc.minutes, 45);
         assert_eq!(mbc3.rtc.hours, 12);
         assert_eq!(mbc3.rtc.day_lower, 50);
-        assert_eq!(mbc3.rtc.day_upper_bit, false);
+        assert!(!mbc3.rtc.day_upper_bit);
 
         // Convert back and verify
         let recovered = mbc3.rtc.get_elapsed_seconds_from_registers();
@@ -1139,7 +1145,7 @@ mod tests {
         assert_eq!(rtc.minutes, 30);
         assert_eq!(rtc.hours, 5);
         assert_eq!(rtc.day_lower, 10);
-        assert_eq!(rtc.day_upper_bit, false);
+        assert!(!rtc.day_upper_bit);
     }
 
     #[test]
@@ -1164,7 +1170,7 @@ mod tests {
 
         // Now elapsed time should reflect the change (45 seconds less)
         let new_elapsed = rtc.get_elapsed_seconds();
-        let expected = 10 * 86400 + 5 * 3600 + 30 * 60 + 0;
+        let expected = 10 * 86400 + 5 * 3600 + 30 * 60;
 
         assert!((new_elapsed as i64 - expected as i64).abs() <= 1);
     }
@@ -1327,7 +1333,7 @@ mod tests {
         let updated =
             RTCRegisters::calculate_elapsed_after_register_write(initial, RTCRegister::Seconds, 0);
 
-        let expected = 10 * 86400 + 5 * 3600 + 30 * 60 + 0;
+        let expected = 10 * 86400 + 5 * 3600 + 30 * 60;
         assert_eq!(updated, expected);
 
         // Write 59 to seconds register
@@ -1443,15 +1449,15 @@ mod tests {
         // Write each register and verify only that component changes
         let after_seconds =
             RTCRegisters::calculate_elapsed_after_register_write(initial, RTCRegister::Seconds, 0);
-        assert_eq!(after_seconds, 300 * 86400 + 12 * 3600 + 30 * 60 + 0);
+        assert_eq!(after_seconds, 300 * 86400 + 12 * 3600 + 30 * 60);
 
         let after_minutes =
             RTCRegisters::calculate_elapsed_after_register_write(initial, RTCRegister::Minutes, 0);
-        assert_eq!(after_minutes, 300 * 86400 + 12 * 3600 + 0 * 60 + 45);
+        assert_eq!(after_minutes, 300 * 86400 + 12 * 3600 + 45);
 
         let after_hours =
             RTCRegisters::calculate_elapsed_after_register_write(initial, RTCRegister::Hours, 0);
-        assert_eq!(after_hours, 300 * 86400 + 0 * 3600 + 30 * 60 + 45);
+        assert_eq!(after_hours, 300 * 86400 + 30 * 60 + 45);
 
         let after_day_lower =
             RTCRegisters::calculate_elapsed_after_register_write(initial, RTCRegister::DayLower, 0);

@@ -1,8 +1,8 @@
 use std::sync::mpsc::Receiver;
 
-use crate::{cartridge::MBC, gameboy::Gameboy, utility::ui_state::UIState};
+use crate::{gameboy::Gameboy, utility::ui_state::UIState};
 
-fn run_loop<T: MBC>(mut gameboy: Gameboy, rx: Receiver<UIState>) {
+fn run_loop(mut gameboy: Gameboy, rx: Receiver<UIState>) {
     loop {
         let result = rx.try_recv();
         let mut sent_ui_state: Option<UIState> = None;

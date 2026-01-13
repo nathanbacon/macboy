@@ -927,7 +927,7 @@ mod tests {
         let mut mmu = setup_mmu();
 
         // Test various flag combinations
-        let test_flags = vec![0x00, 0x10, 0x20, 0x40, 0x80, 0xF0, 0xFF];
+        let test_flags = [0x00, 0x10, 0x20, 0x40, 0x80, 0xF0, 0xFF];
 
         for (i, &flags) in test_flags.iter().enumerate() {
             let addr = 0xFE03 + (i as u16 * 4); // Flags field of each sprite

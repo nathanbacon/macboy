@@ -938,7 +938,7 @@ fn test_jr_n() {
     
     // JR with negative offset
     let mut cpu = setup_cpu();
-    cpu.mmu.write(0xA010, 0xF0 as u8); // -16 in signed
+    cpu.mmu.write(0xA010, 0xF0); // -16 in signed
     cpu.registers.pc = 0xA010;
     cpu.call(Opcode::JrN as u8);
     assert_eq!(cpu.registers.pc, 0xA001); // A011 - 16

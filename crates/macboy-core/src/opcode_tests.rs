@@ -8,7 +8,6 @@ use crate::{
 /// Comprehensive CPU test suite for GameBoy emulator
 /// This module provides systematic testing of all CPU instructions,
 /// edge cases, and instruction interactions.
-
 /// Helper function to create a basic CPU setup for testing
 pub fn setup_cpu() -> CPU {
     let mmu = MMU::new_with_mbc3();
@@ -1046,7 +1045,7 @@ fn test_rlc_pattern(pattern: u8) {
     cpu.call(0xCB);
     cpu.call(0x00); // RLC B
 
-    let expected = (pattern << 1) | (pattern >> 7);
+    let expected = pattern.rotate_left(1);
     assert_eq!(cpu.registers.b, expected);
     assert_eq!(cpu.registers.get_carry(), (pattern & 0x80) != 0);
     assert_eq!(cpu.registers.get_zero(), expected == 0);
@@ -2545,7 +2544,7 @@ fn test_comprehensive_bit_operations_cb() {
             let test_value = if bit_pos < 4 {
                 1 << bit_pos
             } else {
-                0xFF & !(1 << bit_pos)
+                !(1 << bit_pos)
             };
 
             match reg_idx {
@@ -2658,7 +2657,7 @@ fn test_comprehensive_res_operations_cb() {
             cpu.call(0xCB);
             cpu.call(opcode);
 
-            let expected = 0xFF & !(1 << bit_pos);
+            let expected = !(1 << bit_pos);
             match reg_idx {
                 0 => assert_eq!(cpu.registers.b, expected),
                 1 => assert_eq!(cpu.registers.c, expected),

@@ -81,8 +81,8 @@ impl CartridgeHeader {
 
         // Verify header checksum (0x014D)
         let mut checksum: u8 = 0;
-        for addr in 0x0134..=0x014C {
-            checksum = checksum.wrapping_sub(rom[addr]).wrapping_sub(1);
+        for &byte in &rom[0x0134..=0x014C] {
+            checksum = checksum.wrapping_sub(byte).wrapping_sub(1);
         }
         let checksum_valid = checksum == rom[0x014D];
 
@@ -126,8 +126,8 @@ mod tests {
 
         // Calculate and set header checksum at 0x014D
         let mut checksum: u8 = 0;
-        for addr in 0x0134..=0x014C {
-            checksum = checksum.wrapping_sub(rom[addr]).wrapping_sub(1);
+        for &byte in &rom[0x0134..=0x014C] {
+            checksum = checksum.wrapping_sub(byte).wrapping_sub(1);
         }
         rom[0x014D] = checksum;
 
@@ -194,8 +194,8 @@ mod tests {
 
         // Recalculate checksum after changing ROM size code
         let mut checksum: u8 = 0;
-        for addr in 0x0134..=0x014C {
-            checksum = checksum.wrapping_sub(rom[addr]).wrapping_sub(1);
+        for &byte in &rom[0x0134..=0x014C] {
+            checksum = checksum.wrapping_sub(byte).wrapping_sub(1);
         }
         rom[0x014D] = checksum;
 
@@ -210,8 +210,8 @@ mod tests {
 
         // Recalculate checksum
         let mut checksum: u8 = 0;
-        for addr in 0x0134..=0x014C {
-            checksum = checksum.wrapping_sub(rom[addr]).wrapping_sub(1);
+        for &byte in &rom[0x0134..=0x014C] {
+            checksum = checksum.wrapping_sub(byte).wrapping_sub(1);
         }
         rom[0x014D] = checksum;
 
@@ -228,8 +228,8 @@ mod tests {
 
         // Recalculate checksum
         let mut checksum: u8 = 0;
-        for addr in 0x0134..=0x014C {
-            checksum = checksum.wrapping_sub(rom[addr]).wrapping_sub(1);
+        for &byte in &rom[0x0134..=0x014C] {
+            checksum = checksum.wrapping_sub(byte).wrapping_sub(1);
         }
         rom[0x014D] = checksum;
 

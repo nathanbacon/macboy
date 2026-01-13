@@ -7,6 +7,12 @@ pub struct PaletteData {
     pub dot_3: u8, // bits 6-7
 }
 
+impl Default for PaletteData {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl PaletteData {
     pub fn new() -> Self {
         PaletteData {

@@ -26,6 +26,12 @@ pub struct VRAM {
     pub wx: u8,             // 0xFF4B - Window X Position
 }
 
+impl Default for VRAM {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl VRAM {
     pub fn new() -> VRAM {
         VRAM {
@@ -48,7 +54,7 @@ impl VRAM {
     }
 
     pub fn go(&mut self, ticks: u64) -> GpuEvent {
-        self.ticks = self.ticks + ticks;
+        self.ticks += ticks;
         GpuEvent::None
     }
 

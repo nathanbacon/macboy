@@ -830,7 +830,6 @@ impl From<u8> for Opcode {
             0xFD => Opcode::Invalid,
             0xFE => Opcode::CpN,
             0xFF => Opcode::Rst38,
-            _ => Opcode::Invalid, // Catch any other invalid opcodes
         }
     }
 }

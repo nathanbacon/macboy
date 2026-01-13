@@ -64,15 +64,13 @@ impl CPU {
 
     pub fn request_interrupt(&self, interrupt: Interrupt) {
         if !self.interrupt_enabled {
-            return;
+            // match interrupt {
+            //   Interrupt::Joypad
+            //     Interrupt::VBlank => todo!(),
+            //     Interrupt::LCD => todo!(),
+            //     Interrupt::Timer => todo!(),
+            // }
         }
-
-        // match interrupt {
-        //   Interrupt::Joypad
-        //     Interrupt::VBlank => todo!(),
-        //     Interrupt::LCD => todo!(),
-        //     Interrupt::Timer => todo!(),
-        // }
     }
 
     fn push_pc(&mut self) {
@@ -332,7 +330,7 @@ impl CPU {
             (SWAP $reg:ident) => {{
                 fn eval(cpu: &mut CPU) {
                     let byte = cpu.registers.$reg;
-                    let res = (byte >> 4) | (byte << 4);
+                    let res = byte.rotate_left(4);
                     cpu.registers.zero(res == 0);
                     cpu.registers.negative(false);
                     cpu.registers.half_carry(false);
@@ -345,7 +343,7 @@ impl CPU {
                 fn eval(cpu: &mut CPU) {
                     let address = wide!(cpu.registers, h, l);
                     let byte = cpu.read_mem(address);
-                    let res = (byte >> 4) | (byte << 4);
+                    let res = byte.rotate_left(4);
                     cpu.registers.zero(res == 0);
                     cpu.registers.negative(false);
                     cpu.registers.half_carry(false);
@@ -562,7 +560,6 @@ impl CPU {
             let (res, carry) = src.overflowing_add(dest);
             let (_, half_carry) = (0xF0 | src).overflowing_add(0x0F & dest);
 
-            let res = res as u8;
             (res, carry, half_carry)
         }
 
@@ -576,14 +573,12 @@ impl CPU {
             registers.negative(true);
             registers.half_carry(!half_carry);
             registers.carry(!carry);
-            let res = res as u8;
             registers.zero(res == 0);
             res
         }
 
         fn adc_8(registers: &mut Registers, dest: u8, src: u8) -> u8 {
             let carry = (registers.f >> 4) & 0x01;
-            let carry = carry;
             let (res, carry_1) = src.overflowing_add(carry);
             let (res, carry_2) = res.overflowing_add(dest);
             let (half_sum, half_carry_1) = (0xF0 | src).overflowing_add(0x0F & carry);
@@ -594,7 +589,6 @@ impl CPU {
             registers.negative(false);
             registers.half_carry(half_carry);
             registers.carry(carry);
-            let res = res as u8;
             registers.zero(res == 0);
             res
         }
@@ -1539,7 +1533,7 @@ impl CPU {
                     let lo = cpu.read_mem(pc) as u16;
                     pc += 1;
                     let mut hi = cpu.read_mem(pc) as u16;
-                    hi = hi << 8;
+                    hi <<= 8;
                     let pc = hi | lo;
 
                     cpu.registers.pc = pc;
@@ -1555,7 +1549,7 @@ impl CPU {
                     pc += 1;
                     let mut hi = cpu.read_mem(pc) as u16;
                     pc += 1;
-                    hi = hi << 8;
+                    hi <<= 8;
                     let call_address = hi | lo;
                     cpu.registers.pc = call_address;
 
@@ -1585,7 +1579,7 @@ impl CPU {
                     let lo = cpu.read_mem(pc) as u16;
                     pc += 1;
                     let mut hi = cpu.read_mem(pc) as u16;
-                    hi = hi << 8;
+                    hi <<= 8;
                     let call_address = hi | lo;
                     cpu.registers.pc = call_address;
 
@@ -1608,7 +1602,7 @@ impl CPU {
                     let lo = cpu.read_mem(pc) as u16;
                     pc += 1;
                     let mut hi = cpu.read_mem(pc) as u16;
-                    hi = hi << 8;
+                    hi <<= 8;
                     let pc = hi | lo;
 
                     cpu.registers.pc = pc;
@@ -2473,7 +2467,7 @@ mod tests {
     #[test]
     fn test_jr_i8_negative() {
         let mut mmu = MMU::new_with_mbc3();
-        mmu.write(0xA010, i8::from(-5) as u8);
+        mmu.write(0xA010, -5i8 as u8);
         let mut cpu = CPU {
             registers: Registers {
                 pc: 0xA010,
@@ -2681,7 +2675,7 @@ mod tests {
         cpu.call(0x3F);
 
         assert_eq!(cpu.ticks, 4);
-        assert_eq!(cpu.registers.get_carry(), false);
+        assert!(!cpu.registers.get_carry());
         assert!(!cpu.registers.get_negative());
         assert!(!cpu.registers.get_half_carry());
     }
@@ -3383,7 +3377,7 @@ mod tests {
     #[test]
     fn test_add_sp_i8_sub() {
         let mut mmu = MMU::new_with_mbc3();
-        mmu.write(0xA000, (-0x11 as i8) as u8);
+        mmu.write(0xA000, -0x11i8 as u8);
 
         let registers = Registers {
             s: 0xAB,

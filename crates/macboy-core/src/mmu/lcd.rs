@@ -32,6 +32,12 @@ pub struct LCDCRegister {
     pub bg_window_enable: bool,
 }
 
+impl Default for LCDCRegister {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl LCDCRegister {
     pub fn new() -> Self {
         LCDCRegister {
@@ -100,6 +106,12 @@ pub struct STATRegister {
     pub mode2_interrupt: bool,
     /// LYC=LY Interrupt Enable (bit 6)
     pub lyc_interrupt: bool,
+}
+
+impl Default for STATRegister {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl STATRegister {

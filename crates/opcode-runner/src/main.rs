@@ -8,7 +8,7 @@
 //! Output is JSON that can be consumed by the HTML report viewer,
 //! which allows drilling down into individual test results per opcode.
 
-use macboy_core::{cpu::CPU, gpu::VRAM, mmu::MMU};
+use macboy_core::{cpu::CPU, mmu::MMU};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::panic::{self, AssertUnwindSafe};
@@ -422,10 +422,10 @@ fn run_test_case(test: &OpcodeTestCase) -> TestCaseResult {
                 
                 match exp {
                     FlagExpectation::Set if !flags_after.z => {
-                        flag_mismatches.push(format!("Z: expected SET, got CLEAR"));
+                        flag_mismatches.push("Z: expected SET, got CLEAR".to_string());
                     }
                     FlagExpectation::Clear if flags_after.z => {
-                        flag_mismatches.push(format!("Z: expected CLEAR, got SET"));
+                        flag_mismatches.push("Z: expected CLEAR, got SET".to_string());
                     }
                     _ => {}
                 }
@@ -442,10 +442,10 @@ fn run_test_case(test: &OpcodeTestCase) -> TestCaseResult {
                 
                 match exp {
                     FlagExpectation::Set if !flags_after.n => {
-                        flag_mismatches.push(format!("N: expected SET, got CLEAR"));
+                        flag_mismatches.push("N: expected SET, got CLEAR".to_string());
                     }
                     FlagExpectation::Clear if flags_after.n => {
-                        flag_mismatches.push(format!("N: expected CLEAR, got SET"));
+                        flag_mismatches.push("N: expected CLEAR, got SET".to_string());
                     }
                     _ => {}
                 }
@@ -462,10 +462,10 @@ fn run_test_case(test: &OpcodeTestCase) -> TestCaseResult {
                 
                 match exp {
                     FlagExpectation::Set if !flags_after.h => {
-                        flag_mismatches.push(format!("H: expected SET, got CLEAR"));
+                        flag_mismatches.push("H: expected SET, got CLEAR".to_string());
                     }
                     FlagExpectation::Clear if flags_after.h => {
-                        flag_mismatches.push(format!("H: expected CLEAR, got SET"));
+                        flag_mismatches.push("H: expected CLEAR, got SET".to_string());
                     }
                     _ => {}
                 }
@@ -482,10 +482,10 @@ fn run_test_case(test: &OpcodeTestCase) -> TestCaseResult {
                 
                 match exp {
                     FlagExpectation::Set if !flags_after.c => {
-                        flag_mismatches.push(format!("C: expected SET, got CLEAR"));
+                        flag_mismatches.push("C: expected SET, got CLEAR".to_string());
                     }
                     FlagExpectation::Clear if flags_after.c => {
-                        flag_mismatches.push(format!("C: expected CLEAR, got SET"));
+                        flag_mismatches.push("C: expected CLEAR, got SET".to_string());
                     }
                     _ => {}
                 }
