@@ -95,4 +95,88 @@ test.describe('WASM Integration Tests', () => {
     expect(result.c).toBe(0x20);
     expect(result.pc).toBe(0x0106);
   });
+
+  test('should execute code snippet: Add Two Numbers', async ({ page }) => {
+    await page.goto('/');
+    
+    page.on('console', msg => console.log('PAGE LOG:', msg.text()));
+    
+    const result = await page.evaluate(async () => {
+      const wasm = await import('../../../../pkg/macboy_wasm.js');
+      await wasm.default();
+      
+      const gbDebugger = new wasm.GameBoyDebugger();
+      
+      // Load "Add Two Numbers" snippet: [0x3E, 0x05, 0x06, 0x03, 0x80]
+      // LD A, 5; LD B, 3; ADD A, B
+      const bytes = new Uint8Array([0x3E, 0x05, 0x06, 0x03, 0x80]);
+      gbDebugger.load_custom_instructions(bytes, 0x0100);
+      
+      // Execute all instructions
+      gbDebugger.step(); // LD A, 5
+      gbDebugger.step(); // LD B, 3
+      const regsBeforeAdd = gbDebugger.get_registers();
+      gbDebugger.step(); // ADD A, B
+      const regsAfter = gbDebugger.get_registers();
+      
+      return {
+        aBeforeAdd: regsBeforeAdd.a,
+        bBeforeAdd: regsBeforeAdd.b,
+        aAfterAdd: regsAfter.a,
+        finalPC: regsAfter.pc,
+      };
+    });
+    
+    console.log('Snippet test result:', result);
+    
+    expect(result.aBeforeAdd).toBe(5);
+    expect(result.bBeforeAdd).toBe(3);
+    expect(result.aAfterAdd).toBe(8); // 5 + 3
+  });
+
+  test('should execute code snippet: Simple Loop', async ({ page }) => {
+    await page.goto('/');
+    
+    page.on('console', msg => console.log('PAGE LOG:', msg.text()));
+    
+    const result = await page.evaluate(async () => {
+      const wasm = await import('../../../../pkg/macboy_wasm.js');
+      await wasm.default();
+      
+      const gbDebugger = new wasm.GameBoyDebugger();
+      
+      // Load "Simple Loop" snippet: [0x06, 0x05, 0x05, 0x20, 0xFD]
+      // LD B, 5; LOOP: DEC B; JR NZ, LOOP
+      const bytes = new Uint8Array([0x06, 0x05, 0x05, 0x20, 0xFD]);
+      gbDebugger.load_custom_instructions(bytes, 0x0100);
+      
+      gbDebugger.step(); // LD B, 5
+      const initialB = gbDebugger.get_registers().b;
+      
+      // Run until loop completes (B reaches 0)
+      let iterations = 0;
+      let currentB = initialB;
+      while (currentB > 0 && iterations < 20) {
+        gbDebugger.step(); // DEC B
+        gbDebugger.step(); // JR NZ, LOOP (or fall through when B=0)
+        currentB = gbDebugger.get_registers().b;
+        iterations++;
+      }
+      
+      const finalRegs = gbDebugger.get_registers();
+      
+      return {
+        initialB,
+        finalB: finalRegs.b,
+        iterations,
+        zeroFlag: finalRegs.flags.zero,
+      };
+    });
+    
+    console.log('Loop test result:', result);
+    
+    expect(result.initialB).toBe(5);
+    expect(result.finalB).toBe(0);
+    expect(result.zeroFlag).toBe(true);
+  });
 });

@@ -6,6 +6,7 @@ import { MemoryViewer } from './components/MemoryViewer';
 import { BreakpointPanel } from './components/BreakpointPanel';
 import { RomLoader } from './components/RomLoader';
 import { HexInput } from './components/HexInput';
+import { CodeSnippets } from './components/CodeSnippets';
 import styled from 'styled-components';
 
 const AppContainer = styled.div`
@@ -91,6 +92,10 @@ export function App() {
           onAdd={emulator.addBreakpoint}
           onRemove={emulator.removeBreakpoint}
           onClear={emulator.clearBreakpoints}
+        />
+        <CodeSnippets
+          onLoadSnippet={emulator.loadCustomInstructions}
+          disabled={!emulator.isLoaded}
         />
       </Sidebar>
 
